@@ -93,8 +93,17 @@ DATABASE_URL = os.environ.get('DATABASE_URL')
 if DATABASE_URL:
     # Production: use DATABASE_URL from Render
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
+        # Neon (serverless Postgres) scales to zero and drops idle connections, so keep
+        # persistent connections short-lived and health-check them before reuse.
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+            conn_health_checks=True,
+        )
     }
+    DATABASES['default'].setdefault('OPTIONS', {})['connect_timeout'] = 15
+    # Required when connecting through Neon's PgBouncer pooler (transaction mode)
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 else:
     # Development: use individual DB settings or default to SQLite
     DATABASES = {
@@ -350,12 +359,18 @@ if REDIS_URL:
             "LOCATION": REDIS_URL,
             "OPTIONS": {
                 "CLIENT_CLASS": "django_redis.client.DefaultClient",
+                # A Redis outage/restart must degrade to cache misses, never a 500
+                "IGNORE_EXCEPTIONS": True,
+                "SOCKET_CONNECT_TIMEOUT": 5,
+                "SOCKET_TIMEOUT": 5,
                 "CONNECTION_POOL_KWARGS": {
                     "protocol": 2,
                 },
             }
         }
     }
+    DJANGO_REDIS_IGNORE_EXCEPTIONS = True
+    DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS = True
 else:
     # Development: use fast in-memory cache (no Redis needed)
     CACHES = {
