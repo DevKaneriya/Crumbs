@@ -8,6 +8,12 @@ on:
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
+# GitHub auto-disables scheduled workflows after 60 days without repo activity. The last
+# step re-enables this workflow on every run, which resets that timer, so the pinger keeps
+# running indefinitely even if the project is never touched again.
+permissions:
+  actions: write
+
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -23,3 +29,8 @@ jobs:
             sleep 20
           done
           echo "Backend did not return 200" && exit 1
+      - name: Re-enable this workflow (prevents 60-day inactivity auto-disable)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable" || true
