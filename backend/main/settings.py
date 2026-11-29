@@ -1,5 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
+from email.utils import formataddr, parseaddr
 import os
 from dotenv import load_dotenv
 import dj_database_url
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
     'corsheaders',
     'django_filters',
     'rest_framework_simplejwt.token_blacklist',
@@ -44,6 +46,8 @@ INSTALLED_APPS = [
     'catalog',
     'blogs',
     'orders',
+    'kb',
+    'chatbot',
 ]
 
 
@@ -159,6 +163,12 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'accounts.authentication.CookieJWTAuthentication',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Crumbs API',
+    'VERSION': '1.0.0',
 }
 
 SIMPLE_JWT = {
@@ -175,7 +185,9 @@ AUTH_COOKIE_MAX_AGE_ACCESS = 60 * 60        # 1 hour — matches ACCESS_TOKEN_LI
 AUTH_COOKIE_MAX_AGE_REFRESH = 60 * 60 * 24 * 7
 AUTH_COOKIE_SECURE = not DEBUG  # True in production (HTTPS only)
 AUTH_COOKIE_HTTP_ONLY = True
-AUTH_COOKIE_SAMESITE = 'None'
+# Browsers reject SameSite=None cookies that aren't Secure, so plain-http local dev uses Lax
+# (localhost:4200 -> localhost:8001 is same-site, so Lax cookies are still sent).
+AUTH_COOKIE_SAMESITE = 'None' if AUTH_COOKIE_SECURE else 'Lax'
 
 # Security Settings for Production
 if not DEBUG:
@@ -205,6 +217,7 @@ if not DEBUG:
 # For production: sends real emails via Gmail SMTP
 
 USE_REAL_EMAIL = os.environ.get('USE_REAL_EMAIL', 'False').lower() == 'true'
+EMAIL_FROM_NAME = os.environ.get('EMAIL_FROM_NAME', 'Crumbs')
 
 if USE_REAL_EMAIL:
     # Production email settings (Gmail SMTP)
@@ -214,7 +227,12 @@ if USE_REAL_EMAIL:
     EMAIL_USE_TLS = True
     EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
     EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+    # Gmail SMTP can only send as the signed-in account. A From address on another domain
+    # (e.g. noreply@crumbs.com) fails SPF/DMARC checks and lands in spam, so fall back to it.
+    _from = os.environ.get('DEFAULT_FROM_EMAIL', '').strip()
+    if not _from or parseaddr(_from)[1].lower() != EMAIL_HOST_USER.lower():
+        _from = EMAIL_HOST_USER
+    DEFAULT_FROM_EMAIL = formataddr((EMAIL_FROM_NAME, parseaddr(_from)[1])) if _from else ''
     
     # Validate email settings
     if not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD:
@@ -222,7 +240,7 @@ if USE_REAL_EMAIL:
 else:
     # Development: print emails to console
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = 'noreply@crumbs.com'
+    DEFAULT_FROM_EMAIL = formataddr((EMAIL_FROM_NAME, 'noreply@crumbs.local'))
 
 # Password Reset Token Configuration
 PASSWORD_RESET_TIMEOUT = 3600  # 1 hour in seconds
@@ -273,6 +291,11 @@ LOGGING = {
             'propagate': False,
         },
         'accounts': {
+            'handlers': ['console', 'file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'chatbot': {
             'handlers': ['console', 'file'],
             'level': 'INFO',
             'propagate': False,
@@ -341,3 +364,31 @@ else:
         }
     }
 
+
+
+# ===========================================================================
+# Store / support hours (used by the chatbot for handoff messages)
+# ===========================================================================
+STORE_TIMEZONE = os.environ.get('STORE_TIMEZONE', 'Asia/Kolkata')
+STORE_SUPPORT_START_HOUR = int(os.environ.get('STORE_SUPPORT_START_HOUR', '9'))   # Mon–Fri
+STORE_SUPPORT_END_HOUR = int(os.environ.get('STORE_SUPPORT_END_HOUR', '17'))
+
+
+# ===========================================================================
+# Chatbot (LangChain). The widget stays hidden until an API key is set.
+# ===========================================================================
+CHATBOT_ENABLED = os.environ.get('CHATBOT_ENABLED', 'True').lower() in ('true', '1', 'yes')
+CHATBOT_PROVIDER = os.environ.get('CHATBOT_PROVIDER', 'google_genai')        # any LangChain init_chat_model provider
+CHATBOT_MODEL = os.environ.get('CHATBOT_MODEL', 'gemini-3.5-flash-lite')
+CHATBOT_API_KEY = os.environ.get('CHATBOT_API_KEY', '')                   # or the provider's env var, e.g. ANTHROPIC_API_KEY
+CHATBOT_EFFORT = os.environ.get('CHATBOT_EFFORT', 'low')                  # Anthropic only: low | medium | high
+CHATBOT_REFUSAL_FALLBACK = os.environ.get('CHATBOT_REFUSAL_FALLBACK', 'True').lower() in ('true', '1', 'yes')
+CHATBOT_MAX_TOKENS = int(os.environ.get('CHATBOT_MAX_TOKENS', '4096'))
+CHATBOT_TIMEOUT_SECONDS = int(os.environ.get('CHATBOT_TIMEOUT_SECONDS', '60'))
+CHATBOT_MAX_TOOL_STEPS = int(os.environ.get('CHATBOT_MAX_TOOL_STEPS', '8'))
+CHATBOT_HISTORY_MESSAGES = int(os.environ.get('CHATBOT_HISTORY_MESSAGES', '20'))
+CHATBOT_RATE_LIMIT_MESSAGES = int(os.environ.get('CHATBOT_RATE_LIMIT_MESSAGES', '20'))   # per IP ...
+CHATBOT_RATE_LIMIT_WINDOW = int(os.environ.get('CHATBOT_RATE_LIMIT_WINDOW', '300'))      # ... per 5 minutes
+CHATBOT_SESSION_DAILY_LIMIT = int(os.environ.get('CHATBOT_SESSION_DAILY_LIMIT', '150'))
+CHATBOT_NOTIFY_EMAIL = os.environ.get('CHATBOT_NOTIFY_EMAIL', '')  # defaults to the store email in the KB
+CHATBOT_ASSISTANT_NAME = os.environ.get('CHATBOT_ASSISTANT_NAME', 'Crumbs Assistant')

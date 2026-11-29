@@ -100,3 +100,96 @@ input::placeholder {
     }
 
 }
+/* ---------- Form feedback ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+input {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus {
+    outline: none;
+    border-color: #E8641B;
+    box-shadow: 0 0 0 3px rgba(232, 100, 27, 0.15);
+}
+
+input.invalid {
+    border-color: #c0392b;
+    background-color: #fff6f4;
+}
+
+input.invalid:focus {
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+}
+
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #b03a2e;
+}
+
+.field-error i {
+    margin-top: 1px;
+    flex-shrink: 0;
+}
+
+.field-hint {
+    font-size: 12.5px;
+    color: #7a6a63;
+}
+
+.inline-link {
+    color: #b03a2e;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    animation: alert-in 0.2s ease-out;
+}
+
+.alert i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.alert-error {
+    background: #fdecea;
+    border: 1px solid #f5c2bc;
+    color: #8e2a1f;
+}
+
+.alert-success {
+    background: #eaf6ec;
+    border: 1px solid #bfe3c6;
+    color: #22633a;
+}
+
+.submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.submit:disabled:hover {
+    background-color: rgb(255, 248, 246);
+    color: inherit;
+}
+
+@keyframes alert-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}

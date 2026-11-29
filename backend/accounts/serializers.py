@@ -1,4 +1,6 @@
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.tokens import default_token_generator
 from django.db.models import Q
 from django.utils.encoding import force_bytes
@@ -12,17 +14,52 @@ from rest_framework_simplejwt.tokens import RefreshToken
 User = get_user_model()
 
 
+def _messages(field_label):
+    return {
+        'required': f'Please enter your {field_label}.',
+        'blank': f'Please enter your {field_label}.',
+        'null': f'Please enter your {field_label}.',
+    }
+
+
+def _check_password(password, user=None):
+    """Run Django's password validators and return their messages as a DRF error."""
+    try:
+        validate_password(password, user=user)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError(list(exc.messages))
+    return password
+
+
 class RegisterSerializer(serializers.Serializer):
-    first_name = serializers.CharField(max_length=150)
-    last_name = serializers.CharField(max_length=150)
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=8)
+    first_name = serializers.CharField(max_length=150, error_messages={
+        **_messages('first name'), 'max_length': 'First name must be 150 characters or fewer.'})
+    last_name = serializers.CharField(max_length=150, error_messages={
+        **_messages('last name'), 'max_length': 'Last name must be 150 characters or fewer.'})
+    email = serializers.EmailField(error_messages={
+        **_messages('email address'), 'invalid': 'Please enter a valid email address.'})
+    password = serializers.CharField(write_only=True, trim_whitespace=False, error_messages=_messages('password'))
 
     def validate_email(self, value):
         email = value.lower().strip()
         if User.objects.filter(Q(username__iexact=email) | Q(email__iexact=email)).exists():
-            raise serializers.ValidationError('A user with this email already exists.')
+            raise serializers.ValidationError(
+                'An account with this email already exists.', code='email_exists')
         return email
+
+    def validate_password(self, value):
+        # Length / common / numeric checks run per-field, so they show alongside other field errors.
+        return _check_password(value)
+
+    def validate(self, attrs):
+        # Then check the password against the user's own details (e.g. not too similar to their email).
+        candidate = User(username=attrs.get('email', ''), email=attrs.get('email', ''),
+                         first_name=attrs.get('first_name', ''), last_name=attrs.get('last_name', ''))
+        try:
+            _check_password(attrs.get('password', ''), user=candidate)
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError({'password': exc.detail})
+        return attrs
 
     def create(self, validated_data):
         email = validated_data['email']
@@ -39,22 +76,25 @@ class RegisterSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.CharField()
-    password = serializers.CharField(write_only=True)
+    email = serializers.CharField(error_messages=_messages('email address'))
+    password = serializers.CharField(write_only=True, trim_whitespace=False, error_messages=_messages('password'))
 
     def validate(self, attrs):
         identifier = attrs.get('email', '').strip()
         password = attrs.get('password')
 
-        if not identifier or not password:
-            raise serializers.ValidationError('Email and password are required.')
-
         user = User.objects.filter(
             Q(username__iexact=identifier) | Q(email__iexact=identifier)
         ).first()
 
+        # Same message for an unknown email and a wrong password, so the form
+        # can't be used to discover which emails have accounts.
+        invalid = 'Incorrect email or password. Please try again.'
         if user is None:
-            raise AuthenticationFailed('Invalid credentials.')
+            raise AuthenticationFailed(invalid, code='invalid_credentials')
+        if not user.is_active:
+            raise AuthenticationFailed('This account has been deactivated. Please contact support.',
+                                       code='inactive')
 
         authenticated_user = authenticate(
             request=self.context.get('request'),
@@ -63,7 +103,7 @@ class LoginSerializer(serializers.Serializer):
         )
 
         if authenticated_user is None:
-            raise AuthenticationFailed('Invalid credentials.')
+            raise AuthenticationFailed(invalid, code='invalid_credentials')
 
         refresh = RefreshToken.for_user(authenticated_user)
         return {
@@ -76,6 +116,7 @@ class LoginSerializer(serializers.Serializer):
                 'name': (authenticated_user.get_full_name() or authenticated_user.get_username()),
                 'email': authenticated_user.email,
                 'username': authenticated_user.get_username(),
+                'is_staff': authenticated_user.is_staff,
             },
         }
 
@@ -85,7 +126,8 @@ class CookieTokenRefreshSerializer(TokenRefreshSerializer):
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
-    email = serializers.EmailField()
+    email = serializers.EmailField(error_messages={
+        **_messages('email address'), 'invalid': 'Please enter a valid email address.'})
 
     def validate_email(self, value):
         return value.lower().strip()
@@ -94,7 +136,8 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField()
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False,
+                                         error_messages=_messages('new password'))
 
     def validate(self, attrs):
         try:
@@ -108,14 +151,18 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
             
             uid = urlsafe_base64_decode(uid_str).decode()
             user = User.objects.get(pk=uid)
-        except (TypeError, ValueError, OverflowError) as e:
-            raise ValidationError({'uid': ['Invalid user ID.']})
-        except User.DoesNotExist:
-            raise ValidationError({'uid': ['Invalid user ID.']})
+        except (TypeError, ValueError, OverflowError, UnicodeDecodeError, User.DoesNotExist):
+            raise ValidationError({'uid': ['This reset link is invalid. Please request a new one.']})
 
         # Check the token
         if not default_token_generator.check_token(user, attrs['token']):
-            raise ValidationError({'token': ['Invalid or expired token.']})
+            raise ValidationError(
+                {'token': ['This reset link has expired or was already used. Please request a new one.']})
+
+        try:
+            _check_password(attrs['new_password'], user=user)
+        except serializers.ValidationError as exc:
+            raise ValidationError({'new_password': exc.detail})
 
         attrs['user'] = user
         return attrs

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Header } from '../header/header';
 import { Footer } from '../footer/footer';
+import { parseApiError } from '../shared/api-errors';
 
 @Component({
   selector: 'app-reset-password',
@@ -36,9 +37,8 @@ export class ResetPassword implements OnInit {
       // But in case they're double-encoded, we handle it here
       this.uid = params['uid'] || '';
       this.token = params['token'] || '';
-      
-      console.log('Received URL params:', { uid: this.uid, token: this.token });
-      
+
+
       if (!this.uid || !this.token) {
         this.invalidLink = true;
         this.errorMessage = 'Invalid password reset link.';
@@ -81,16 +81,14 @@ export class ResetPassword implements OnInit {
       error: (error) => {
         this.isSubmitting = false;
         
-        if (error.error?.token) {
-          this.errorMessage = 'This password reset link has expired or is invalid. Please request a new one.';
-        } else if (error.error?.uid) {
-          this.errorMessage = 'Invalid reset link. Please request a new password reset.';
-        } else if (error.error?.new_password) {
-          this.errorMessage = Array.isArray(error.error.new_password) 
-            ? error.error.new_password.join(' ')
-            : error.error.new_password;
+        const parsed = parseApiError(error, "We couldn't reset your password. Please try again.");
+        const { token, uid, new_password, ...rest } = parsed.fields;
+        if (token || uid) {
+          // The link itself is bad: hide the form and offer a fresh link.
+          this.invalidLink = true;
+          this.errorMessage = token || uid;
         } else {
-          this.errorMessage = error.error?.message || 'An error occurred. Please try again.';
+          this.errorMessage = [new_password, parsed.message, ...Object.values(rest)].filter(Boolean).join(' ');
         }
       }
     });

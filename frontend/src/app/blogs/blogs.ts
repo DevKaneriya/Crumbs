@@ -36,6 +36,26 @@ export class Blogs {
       img: "assets/blogs/blog3.png",
       title: "Why Restaurants Always Serve Fennel Seeds After Meals",
       route: "why-restaurants-serve-fennel-seeds-after-meals"
+    },
+    {
+      img: "assets/blogs/blog4.jpg",
+      title: "The Art of Gifting Mukhwas: A Guide for Every Occasion",
+      route: "art-of-gifting-mukhwas"
+    },
+    {
+      img: "assets/blogs/blog5.jpg",
+      title: "Sugar-Free Mukhwas: All the Tradition, None of the Sugar",
+      route: "sugar-free-mukhwas-guide"
+    },
+    {
+      img: "assets/blogs/blog6.jpg",
+      title: "Paan Flavours Without the Paan: The Story of Paan Mukhwas",
+      route: "story-of-paan-mukhwas"
+    },
+    {
+      img: "assets/blogs/blog7.jpg",
+      title: "How to Store Mukhwas So It Stays Fresh and Crunchy",
+      route: "how-to-store-mukhwas"
     }
   ]
 }

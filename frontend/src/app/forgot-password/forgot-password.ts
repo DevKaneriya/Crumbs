@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Header } from '../header/header';
 import { Footer } from '../footer/footer';
+import { EMAIL_PATTERN, parseApiError } from '../shared/api-errors';
 
 @Component({
   selector: 'app-forgot-password',
@@ -25,8 +26,12 @@ export class ForgotPassword {
   ) {}
 
   onSubmit() {
-    if (!this.email) {
+    if (!this.email.trim()) {
       this.errorMessage = 'Please enter your email address.';
+      return;
+    }
+    if (!EMAIL_PATTERN.test(this.email.trim())) {
+      this.errorMessage = 'Please enter a valid email address.';
       return;
     }
 
@@ -42,7 +47,8 @@ export class ForgotPassword {
       },
       error: (error) => {
         this.isSubmitting = false;
-        this.errorMessage = error.error?.message || 'An error occurred. Please try again.';
+        const parsed = parseApiError(error, "We couldn't send the reset link. Please try again.");
+        this.errorMessage = [parsed.message, ...Object.values(parsed.fields)].filter(Boolean).join(' ');
       }
     });
   }

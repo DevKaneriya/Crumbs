@@ -3,7 +3,7 @@
   (click)="scrollToTop()" 
   class="scroll-top-btn"
   [style.--scroll-progress]="scrollProgress + '%'">
-  <svg class="progress-ring" width="50" height="50">
+  <svg class="progress-ring" width="50" height="50" viewBox="0 0 50 50">
     <circle
       class="progress-ring__circle"
       stroke="white"
@@ -19,3 +19,4 @@
   </svg>
 </button>
 <router-outlet />
+<app-chat-widget />

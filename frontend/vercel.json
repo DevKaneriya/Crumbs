@@ -6,6 +6,10 @@
   "framework": "angular",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://crumbs-backend-3qf8.onrender.com/api/$1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

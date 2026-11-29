@@ -1,9 +1,11 @@
 <div class="header-main" [ngClass]="{'no-scroll': isMenuOpen}">
-  <div class="offer">
+  <div class="offer" #offerBar>
     Our Biggest Deal! Get extra FLAT 25% off 1599+ (GET25), FLAT 15% off 999+ (GET15), FLAT 10% off 599+ (GET10), Free
     shipping 599+
   </div>
-  <div class="navbar" *ngIf="!isMenuOpen">
+  <!-- The shell keeps the header's space in the page so content doesn't jump when the bar pins. -->
+  <div class="nav-shell">
+  <nav class="navbar" [class.stuck]="isStuck" [style.--nav-progress]="progress" *ngIf="!isMenuOpen" aria-label="Main">
 
     <div class="menu-toggle" (click)="toggleMenu()">
       <div class="bar" [class.change]="isMenuOpen"></div>
@@ -11,11 +13,9 @@
       <div class="bar" [class.change]="isMenuOpen"></div>
     </div>
 
-
     <a routerLink="/" class="logo">
       <img src="assets/logo.png" alt="">
     </a>
-
 
     <div class="nav-icons">
 
@@ -39,24 +39,23 @@
         </i>
       </div>
 
-
-      <div class="cart-sidebar" [class.active]="cartService.isCartOpen()">
-        <div class="cart-header">
-          <h3>Your Cart</h3>
-          <button class="close-btn" (click)="closeCart()">✕</button>
-        </div>
-        <div class="app-cart">
-          <app-cart></app-cart>
-        </div>
-      </div>
-
-      <div class="cart-overlay" *ngIf="cartService.isCartOpen()" (click)="closeCart()"></div>
-
-
     </div>
+  </nav>
   </div>
   <!-- <div class="cart-overlay" *ngIf="isMenuOpen" (click)="toggleMenu()"></div> -->
 </div>
+
+<div class="cart-sidebar" [class.active]="cartService.isCartOpen()">
+  <div class="cart-header">
+    <h3>Your Cart</h3>
+    <button class="close-btn" (click)="closeCart()">✕</button>
+  </div>
+  <div class="app-cart">
+    <app-cart></app-cart>
+  </div>
+</div>
+
+<div class="cart-overlay" *ngIf="cartService.isCartOpen()" (click)="closeCart()"></div>
 
 <div class="mobile-menu" [class.active]="isMenuOpen">
 
@@ -76,7 +75,6 @@
       <i class="fas fa-search" (click)="openSearch()"></i>
 
       <i class="fas fa-shopping-bag" (click)="toggleCart()"></i>
-
 
       <!-- <div class="cart-sidebar" [class.active]="isCartOpen">
           <div class="cart-header">
@@ -118,6 +116,5 @@
   </div>
 
 </div>
-
 
 <app-search-small *ngIf="search.isOpen()"></app-search-small>

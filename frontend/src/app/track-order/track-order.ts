@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Header } from '../header/header';
 import { Footer } from '../footer/footer';
+import { KbPageComponent } from '../shared/kb-page';
 
 @Component({
   selector: 'app-track-order',
@@ -9,4 +10,6 @@ import { Footer } from '../footer/footer';
   templateUrl: './track-order.html',
   styleUrl: './track-order.css'
 })
-export class TrackOrder {}
+export class TrackOrder extends KbPageComponent {
+  protected readonly slug = 'track-order';
+}

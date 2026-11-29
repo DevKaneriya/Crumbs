@@ -1,50 +1,69 @@
 <app-header></app-header>
 
+<!-- Content is served from the knowledge base (Django admin → Knowledge Base → Policy pages). -->
 <div class="page-wrapper">
   <div class="page-container">
-    <div class="title">Customized Order</div>
+    <div class="title">{{ page()?.title || 'Customized Order' }}</div>
     <nav class="breadcrumb">
       <span><a href="/">Home</a></span>&nbsp;>&nbsp;<span class="active">Customized Order</span>
     </nav>
 
-    <p class="intro">
-      Want something extra special? We love creating personalised mouth freshener combos for gifting, events, weddings,
-      and corporate occasions. Tell us what you have in mind and we'll make it happen.
-    </p>
+    @if (page(); as p) {
+      @if (p.intro) {
+        <p class="intro kb-rich" [innerHTML]="p.intro"></p>
+      }
 
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="icon"><i class="bi bi-gift"></i></div>
-        <h3>Gift Hampers</h3>
-        <p>Curated assortments of your favourite Crumbs products, beautifully packaged for gifting occasions.</p>
-      </div>
-      <div class="info-card">
-        <div class="icon"><i class="bi bi-people"></i></div>
-        <h3>Bulk & Corporate Orders</h3>
-        <p>Special pricing and branding options available for large orders — perfect for offices and events.</p>
-      </div>
-      <div class="info-card">
-        <div class="icon"><i class="bi bi-stars"></i></div>
-        <h3>Wedding & Celebration Packs</h3>
-        <p>Add a delightful touch to your celebration with customised packaging and personalised notes.</p>
-      </div>
-    </div>
+      @for (s of sections('cards'); track s.id) {
+        <div class="info-grid" [attr.id]="s.anchor || null">
+          @for (item of s.items; track $index) {
+            <div class="info-card">
+              @if (itemIcon(item)) {
+                <div class="icon"><i [class]="itemIcon(item)"></i></div>
+              }
+              <h3>{{ itemTitle(item) }}</h3>
+              <p class="kb-rich" [innerHTML]="itemText(item)"></p>
+            </div>
+          }
+        </div>
+      }
 
-    <div class="contact-section">
-      <h3>How to Place a Customized Order</h3>
-      <ol>
-        <li>Drop us an email at <a href="mailto:info@crumbs.in">info@crumbs.in</a> with your requirements.</li>
-        <li>Our team will get back to you within 1–2 working days with options and pricing.</li>
-        <li>Confirm your order and we'll handle everything from there.</li>
-      </ol>
+      @for (s of sections('contact'); track s.id) {
+        <div class="contact-section">
+          @if (s.heading) { <h3>{{ s.heading }}</h3> }
+          @for (para of paragraphs(s.body); track $index) {
+            <p class="kb-rich" [innerHTML]="para"></p>
+          }
+          @if (s.items.length) {
+            <ol>
+              @for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }
+            </ol>
+          }
 
-      <div class="cta-block">
-        <p>You can also reach us directly:</p>
-        <p><strong>Phone / WhatsApp:</strong> +91-9123456789</p>
-        <p><strong>Mon – Fri:</strong> 9 am to 5 pm</p>
-        <a href="/contact" class="cta-btn">Get in Touch</a>
+          <div class="cta-block">
+            @if (s.footer) {
+              <p class="kb-rich" [innerHTML]="s.footer"></p>
+            }
+            @if (s.show_contact_details) {
+              <p><strong>Phone / WhatsApp:</strong> {{ store()['phone'] }}</p>
+              <p><strong>{{ store()['business_days'] }}:</strong> {{ store()['business_hours'] }}</p>
+            }
+            @if (s.cta_label) {
+              <a [href]="s.cta_link" class="cta-btn">{{ s.cta_label }}</a>
+            }
+          </div>
+        </div>
+      }
+    } @else if (failed()) {
+      <p class="intro">
+        We couldn't load this page right now. Please refresh, or <a href="/contact">contact us</a> for help.
+      </p>
+    } @else {
+      <div class="kb-loading">
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line short"></div>
       </div>
-    </div>
+    }
   </div>
 </div>
 

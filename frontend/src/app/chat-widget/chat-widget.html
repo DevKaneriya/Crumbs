@@ -1,0 +1,167 @@
+@if (config()?.enabled) {
+  @if (!open()) {
+    <button class="chat-launcher" type="button" (click)="toggle()" aria-label="Chat with the Crumbs assistant">
+      <i class="bi bi-chat-dots-fill"></i>
+    </button>
+  }
+
+  @if (open()) {
+    <section class="chat-panel" role="dialog" aria-label="Crumbs assistant chat">
+      <header class="chat-header">
+        <div class="chat-avatar">
+          <img src="assets/crumbs-favicon/android-chrome-192x192.png" alt="" />
+          <span class="online-dot" aria-hidden="true"></span>
+        </div>
+        <div class="chat-title">
+          <strong>{{ config()!.assistantName }}</strong>
+          <span>Ask about products, orders &amp; delivery</span>
+        </div>
+        <button type="button" class="icon-btn" (click)="newChat()" title="Start a new chat" aria-label="Start a new chat">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+        <button type="button" class="icon-btn" (click)="close()" title="Close" aria-label="Close chat">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="chat-body" #scroller>
+        <!-- Greeting -->
+        <div class="msg assistant">
+          <div class="bubble"><p>{{ config()!.greeting }}</p></div>
+        </div>
+
+        @for (msg of messages(); track $index) {
+          <div class="msg" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+            @if (msg.role === 'user') {
+              <div class="bubble">{{ msg.content }}</div>
+            } @else {
+              <div class="bubble" [class.error]="msg.isError" [innerHTML]="html(msg.content)"
+                   (click)="onMessageClick($event)"></div>
+
+              <!-- Product cards -->
+              @if (msg.cards?.length) {
+                <div class="cards">
+                  @for (card of msg.cards; track card.id) {
+                    <div class="card">
+                      <a [routerLink]="card.url" class="card-img">
+                        @if (card.image) {
+                          <img [src]="card.image" [alt]="card.name" loading="lazy" />
+                        } @else {
+                          <i class="bi bi-image"></i>
+                        }
+                      </a>
+                      <a [routerLink]="card.url" class="card-name">{{ card.name }}</a>
+                      <div class="card-price">
+                        @if (card.price_from !== null) {
+                          <span class="now">₹{{ card.price_from }}</span>
+                          @if (card.original_from && card.original_from > card.price_from) {
+                            <span class="was">₹{{ card.original_from }}</span>
+                          }
+                          <span class="weight">{{ card.default_variant }}</span>
+                        }
+                      </div>
+                      @if (card.in_stock) {
+                        <button type="button" class="card-btn" (click)="addCard(card)">
+                          <i class="bi bi-bag-plus"></i> Add
+                        </button>
+                      } @else {
+                        <span class="card-oos">Out of stock</span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Results of actions the assistant took -->
+              @for (a of actionsOf(msg, 'add_to_cart'); track $index) {
+                <div class="action-pill">
+                  <i class="bi bi-check-circle-fill"></i>
+                  Added {{ a.productName }} ({{ a.variant }}) × {{ a.quantity }} to cart
+                  <button type="button" class="link-btn" (click)="openCart()">View cart</button>
+                </div>
+              }
+              @for (a of actionsOf(msg, 'add_to_wishlist'); track $index) {
+                <div class="action-pill">
+                  <i class="bi bi-heart-fill"></i> Saved {{ a.productName }} to your
+                  <a routerLink="/wishlist">wishlist</a>
+                </div>
+              }
+              @for (a of actionsOf(msg, 'login_prompt'); track $index) {
+                <div class="action-row">
+                  <a class="action-btn" routerLink="/account/login"><i class="bi bi-person"></i> Log in</a>
+                </div>
+              }
+              @for (a of actionsOf(msg, 'handoff'); track $index) {
+                <div class="action-row">
+                  @if (a.whatsappUrl) {
+                    <a class="action-btn whatsapp" [href]="a.whatsappUrl" target="_blank" rel="noopener">
+                      <i class="bi bi-whatsapp"></i> WhatsApp
+                    </a>
+                  }
+                  @if (a.phone) {
+                    <a class="action-btn" [href]="telLink(a.phone)"><i class="bi bi-telephone"></i> Call</a>
+                  }
+                  @if (a.email) {
+                    <a class="action-btn" [href]="'mailto:' + a.email + (a.reference ? '?subject=Ref%20' + a.reference : '')">
+                      <i class="bi bi-envelope"></i> Email
+                    </a>
+                  }
+                </div>
+              }
+
+              @if (msg.id && !msg.isError) {
+                <div class="feedback">
+                  <button type="button" [class.active]="msg.rating === 1" (click)="rate(msg, 1)"
+                          title="Helpful" aria-label="Helpful"><i class="bi bi-hand-thumbs-up"></i></button>
+                  <button type="button" [class.active]="msg.rating === -1" (click)="rate(msg, -1)"
+                          title="Not helpful" aria-label="Not helpful"><i class="bi bi-hand-thumbs-down"></i></button>
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @if (sending()) {
+          <div class="msg assistant">
+            <div class="bubble typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>
+          </div>
+        }
+
+        @if (showQuickReplies()) {
+          <div class="quick-replies">
+            @for (q of config()!.quickReplies; track q) {
+              <button type="button" (click)="quickReply(q)">{{ q }}</button>
+            }
+          </div>
+        }
+
+        @if (offlineContact(); as c) {
+          <div class="action-row">
+            @if (c.whatsappUrl) {
+              <a class="action-btn whatsapp" [href]="c.whatsappUrl" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp"></i> WhatsApp
+              </a>
+            }
+            @if (c.phone) { <a class="action-btn" [href]="telLink(c.phone)"><i class="bi bi-telephone"></i> Call</a> }
+            @if (c.email) { <a class="action-btn" [href]="'mailto:' + c.email"><i class="bi bi-envelope"></i> Email</a> }
+          </div>
+        }
+      </div>
+
+      @if (notice()) {
+        <div class="chat-notice">{{ notice() }}</div>
+      }
+
+      <footer class="chat-input">
+        <textarea #input rows="1" [maxLength]="maxChars" placeholder="Type your message…"
+                  [disabled]="sending()" (input)="onInput($event)" (keydown)="onKeydown($event)"
+                  aria-label="Message"></textarea>
+        <button type="button" class="send-btn" (click)="send()" [disabled]="sending() || !draft().trim()"
+                aria-label="Send">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </footer>
+      <div class="chat-disclaimer">AI assistant — it can make mistakes. For order issues our team is one tap away.</div>
+    </section>
+  }
+}

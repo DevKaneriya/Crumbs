@@ -314,7 +314,343 @@ export class BlogContent {
           ]
         }
       ]
+    },
+    {
+      img: "assets/blogs/blog4.jpg",
+      title: "The Art of Gifting Mukhwas: A Guide for Every Occasion",
+      route: "art-of-gifting-mukhwas",
+      parts: [
+        {
+          subHeader: '',
+          content: [
+            `In India, a meal is never truly complete without something sweet and fragrant to end it.
+          So it's no surprise that Mukhwas has become one of the most thoughtful gifts you can give —
+          it is colourful, long-lasting, loved by every generation, and carries the warmth of Indian hospitality.`,
+
+            `Whether it's a wedding, Diwali, a housewarming, or a corporate thank-you, here's how to pick
+          the perfect Mukhwas gift for every occasion.`
+          ]
+        },
+        {
+          subHeader: '💍 Weddings & Engagements',
+          content: [
+            'Weddings are where Mukhwas truly shines. Families often serve it after the wedding feast and include it in return gifts.',
+            {
+              list: [
+                '<b>Go festive:</b> Choose colourful mixes with rose petals, silver-coated saunf and sweet dhana dal.',
+                '<b>Think in sets:</b> A box of 4–6 small jars lets guests try several flavours.',
+                '<b>Personalise it:</b> Custom labels with the couple\'s names turn a simple jar into a keepsake.'
+              ]
+            },
+            'Planning for a large guest list? Bulk and custom orders make it easy to match your wedding theme.'
+          ]
+        },
+        {
+          subHeader: '🪔 Diwali & Festivals',
+          content: [
+            'During Diwali, Raksha Bandhan and other festivals, Mukhwas is a welcome change from the usual box of sweets.',
+            {
+              list: [
+                '<b>Mix sweet and digestive:</b> Pair a sweet mukhwas with a tangy churan — perfect after heavy festive meals.',
+                '<b>Add something for kids:</b> Tiny, colourful candy-style mixes always win over the little ones.',
+                '<b>Choose a ready combo:</b> Curated gift boxes save time when you are visiting many homes.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🏡 Housewarmings & Dinner Invitations',
+          content: [
+            `Visiting someone's new home or joining them for dinner? A jar of Mukhwas is a graceful way to say
+          thank you. It sits beautifully on the dining table and gets used after every meal —
+          so your gift is remembered long after the visit.`
+          ]
+        },
+        {
+          subHeader: '💼 Corporate Gifting',
+          content: [
+            'Mukhwas makes an elegant, inclusive corporate gift because almost everyone can enjoy it.',
+            {
+              list: [
+                '<b>Keep it premium:</b> Glass jars in a neat wooden or kraft box look classy on any desk.',
+                '<b>Offer options:</b> Include a sugar-free variant for health-conscious colleagues.',
+                '<b>Brand it:</b> Add your company name or a festive message on the box or label.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🎁 Quick Tips for the Perfect Mukhwas Gift',
+          content: [
+            {
+              list: [
+                'Pick 3–4 contrasting flavours — sweet, tangy, paan and classic saunf.',
+                'Choose airtight glass jars so the mix stays fresh and crunchy.',
+                'Order early for weddings and festivals, especially for large quantities.',
+                'Add a handwritten note — it makes even a small gift feel personal.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🌺 Final Thoughts',
+          content: [
+            `A gift of Mukhwas is a gift of tradition — a small way of wishing someone sweetness,
+          good health and fresh beginnings. Explore our Gifts & Combos collection, or reach out to us
+          for custom and bulk orders, and let your next gift carry a little fragrance of India. 🌿`
+          ]
+        }
+      ]
+    },
+    {
+      img: "assets/blogs/blog5.jpg",
+      title: "Sugar-Free Mukhwas: All the Tradition, None of the Sugar",
+      route: "sugar-free-mukhwas-guide",
+      parts: [
+        {
+          subHeader: '',
+          content: [
+            `For many of us, a spoonful of Mukhwas after a meal is a habit we grew up with.
+          But as more people watch their sugar intake, a common question comes up:
+          "Can I still enjoy Mukhwas without the sugar?"`,
+
+            `The good news is — yes! Sugar-free Mukhwas keeps the flavour, fragrance and crunch of the
+          classic after-meal treat, without the sugar coating. Here's what makes it different.`
+          ]
+        },
+        {
+          subHeader: '🍬 Where Does the Sugar in Mukhwas Come From?',
+          content: [
+            'Traditional Mukhwas gets most of its sweetness from a few familiar ingredients:',
+            {
+              list: [
+                '<b>Sugar-coated saunf:</b> The bright, colourful fennel seeds are coated in sugar syrup.',
+                '<b>Mishri:</b> Rock-sugar crystals add a sweet crunch.',
+                '<b>Candied fruits and gulkand:</b> These add flavour, but also a good amount of sugar.'
+              ]
+            },
+            'Sugar-free versions skip these and rely on the natural flavours of seeds and spices instead.'
+          ]
+        },
+        {
+          subHeader: '🌿 What Typically Goes Into Sugar-Free Mukhwas?',
+          content: [
+            {
+              list: [
+                '<b>Roasted fennel (saunf):</b> Naturally mildly sweet and aromatic.',
+                '<b>Coriander seeds (dhana dal):</b> A gentle, nutty flavour with a satisfying crunch.',
+                '<b>Ajwain, flax and sesame seeds:</b> Add depth, texture and a toasty aroma.',
+                '<b>Cardamom and mint:</b> Give a cool, refreshing finish.'
+              ]
+            },
+            'Roasting brings out the natural oils in the seeds, so the mix stays flavourful even without added sugar.'
+          ]
+        },
+        {
+          subHeader: '✅ Who Is It For?',
+          content: [
+            {
+              list: [
+                'Anyone cutting down on sugar as part of a healthier lifestyle.',
+                'People who enjoy a more savoury, spice-forward after-meal taste.',
+                'Guests at events where you want an option that suits everyone.',
+                'Daily users who want to enjoy Mukhwas after every meal without extra sugar.'
+              ]
+            },
+            `<b>A quick note:</b> sugar-free Mukhwas is a food, not a medicine. If you have diabetes or any
+          other health condition, check the ingredient list and speak with your doctor about what suits you.`
+          ]
+        },
+        {
+          subHeader: '🥄 How to Enjoy It',
+          content: [
+            {
+              list: [
+                'Keep a small bowl on the dining table and take half a teaspoon after meals.',
+                'Carry a small jar in your bag or car for a quick, natural mouth freshener.',
+                'Pair it with a cup of tea — the spices complement chai beautifully.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🌺 Final Thoughts',
+          content: [
+            `Cutting down on sugar doesn't mean giving up a tradition you love. Sugar-free Mukhwas lets you
+          keep the after-meal ritual alive — fresh, fragrant and full of flavour. Explore our Sugar Free
+          collection to find your favourite. 🌿`
+          ]
+        }
+      ]
+    },
+    {
+      img: "assets/blogs/blog6.jpg",
+      title: "Paan Flavours Without the Paan: The Story of Paan Mukhwas",
+      route: "story-of-paan-mukhwas",
+      parts: [
+        {
+          subHeader: '',
+          content: [
+            `Few things are as iconic in Indian food culture as the paan. For centuries, a folded betel leaf
+          filled with gulkand, coconut, fennel and fragrant spices has been the grand finale of feasts,
+          weddings and royal banquets.`,
+
+            `Today, that same unforgettable flavour comes in a simple spoonful — Paan Mukhwas.
+          Let's look at how this favourite came to be.`
+          ]
+        },
+        {
+          subHeader: '🍃 A Royal Tradition',
+          content: [
+            'Paan has a long and colourful history in India:',
+            {
+              list: [
+                'It was offered to guests as a mark of respect and hospitality.',
+                'Royal courts had dedicated paan-makers who created elaborate, fragrant recipes.',
+                'At weddings, paan symbolised good fortune and was often part of rituals.'
+              ]
+            },
+            'Over time, the paan stall became a familiar sight on every street, serving everyone from families to late-night diners.'
+          ]
+        },
+        {
+          subHeader: '✨ From Leaf to Spoonful',
+          content: [
+            `Making a fresh paan takes time, skill and fresh leaves that wilt quickly. Paan Mukhwas captures
+          the same flavours in a form that stays fresh for weeks and is easy to share. A typical paan mix brings together:`,
+            {
+              list: [
+                '<b>Gulkand:</b> Sweet rose-petal preserve, the heart of a meetha paan.',
+                '<b>Fennel and dhana dal:</b> For crunch and a refreshing aroma.',
+                '<b>Coconut and cardamom:</b> Add richness and a fragrant finish.',
+                '<b>Paan flavour:</b> Recreates the fresh, green taste of the betel leaf.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🌸 Why Everyone Loves It',
+          content: [
+            {
+              list: [
+                '<b>Sweet and refreshing:</b> It feels like ending your meal with a meetha paan.',
+                '<b>Convenient:</b> No leaves, no mess — just a spoonful whenever you like.',
+                '<b>A style for every taste:</b> From sweet meetha paan to classic and chocolate twists — check each product\'s ingredient list to pick the one that suits you.',
+                '<b>Perfect for gifting:</b> Its colourful look and festive flavour make it a hit in gift boxes.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🥄 Ways to Enjoy Paan Mukhwas',
+          content: [
+            {
+              list: [
+                'Serve it in a small bowl after dinner parties and festive meals.',
+                'Sprinkle a little sweet paan mix over vanilla ice cream or kulfi for a paan-flavoured dessert.',
+                'Add it to a dessert platter alongside sweets and dry fruits.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🌺 Final Thoughts',
+          content: [
+            `Paan Mukhwas is a celebration of one of India's most loved traditions, made simple for everyday
+          life. Every spoonful brings back the joy of a festive meal and the charm of the neighbourhood
+          paan stall. Explore our Pan collection and treat yourself to a meetha ending. 🌿`
+          ]
+        }
+      ]
+    },
+    {
+      img: "assets/blogs/blog7.jpg",
+      title: "How to Store Mukhwas So It Stays Fresh and Crunchy",
+      route: "how-to-store-mukhwas",
+      parts: [
+        {
+          subHeader: '',
+          content: [
+            `There's nothing quite like the crunch of fresh Mukhwas. But leave the jar open for a few days
+          and the seeds turn soft, the colours fade and the aroma disappears.`,
+
+            `The good news? Keeping Mukhwas fresh is easy once you know a few simple tricks.`
+          ]
+        },
+        {
+          subHeader: '🫙 1. Use an Airtight Container',
+          content: [
+            {
+              list: [
+                '<b>Close it every time:</b> Air and moisture are the biggest enemies of crunch.',
+                '<b>Glass is best:</b> Glass jars keep flavours pure and don\'t absorb smells.',
+                '<b>Check the seal:</b> A good lid or rubber gasket makes a big difference.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '☀️ 2. Keep It Cool, Dry and Away from Sunlight',
+          content: [
+            {
+              list: [
+                'Store jars in a kitchen cabinet or pantry, away from the stove.',
+                'Avoid keeping them on a sunny windowsill — heat makes sugar coatings sticky and fades colours.',
+                'Stay away from the sink and other damp spots.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🥄 3. Always Use a Dry Spoon',
+          content: [
+            `It sounds simple, but even a few drops of water can make the whole jar clump together.
+          Use a clean, completely dry spoon — and avoid dipping in with fingers.`
+          ]
+        },
+        {
+          subHeader: '❄️ 4. Should You Refrigerate Mukhwas?',
+          content: [
+            `Usually, there's no need. The fridge can add moisture and make the coating sticky.
+          In very humid weather, though, you can keep a well-sealed jar in the fridge —
+          just let it reach room temperature before opening so moisture doesn't form inside.`
+          ]
+        },
+        {
+          subHeader: '📦 5. Buy the Right Pack Size',
+          content: [
+            {
+              list: [
+                'Choose smaller packs if you only enjoy Mukhwas occasionally.',
+                'Keep a small "daily" jar on the table and refill it from the larger pack.',
+                'Always check the best-before date printed on the pack.'
+              ]
+            }
+          ]
+        },
+        {
+          subHeader: '🔍 How to Tell If Mukhwas Has Gone Stale',
+          content: [
+            {
+              list: [
+                'It feels soft or chewy instead of crunchy.',
+                'The aroma is weak or smells musty.',
+                'The pieces stick together in clumps.'
+              ]
+            },
+            'If you notice any of these, it\'s time for a fresh jar.'
+          ]
+        },
+        {
+          subHeader: '🌺 Final Thoughts',
+          content: [
+            `A little care goes a long way. Store your Mukhwas in an airtight jar, in a cool and dry place,
+          and use a dry spoon — and every spoonful will taste as fresh as the day you opened it. 🌿`
+          ]
+        }
+      ]
     }
+
 
   ]
   currentBlog: any | null;

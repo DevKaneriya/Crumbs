@@ -26,6 +26,7 @@ from .tasks import (
     send_registration_success_email_task,
     send_login_success_email_task,
 )
+from .authentication import OptionalCookieJWTAuthentication
 
 User = get_user_model()
 
@@ -36,8 +37,7 @@ def _set_auth_cookies(response, access_token, refresh_token=None):
         'max_age': settings.AUTH_COOKIE_MAX_AGE_ACCESS,
         'httponly': settings.AUTH_COOKIE_HTTP_ONLY,
         'secure': settings.AUTH_COOKIE_SECURE,
-        # 'samesite': settings.AUTH_COOKIE_SAMESITE,
-        'samesite': 'None',
+        'samesite': settings.AUTH_COOKIE_SAMESITE,
         'path': '/',
     }
     
@@ -56,8 +56,9 @@ def _set_auth_cookies(response, access_token, refresh_token=None):
 
 
 def _clear_auth_cookies(response):
-    response.delete_cookie(settings.AUTH_COOKIE_ACCESS, path='/')
-    response.delete_cookie(settings.AUTH_COOKIE_REFRESH, path='/')
+    # Must match the attributes the cookies were set with, or the browser ignores the deletion.
+    for name in (settings.AUTH_COOKIE_ACCESS, settings.AUTH_COOKIE_REFRESH):
+        response.delete_cookie(name, path='/', samesite=settings.AUTH_COOKIE_SAMESITE)
 
 
 def _user_payload(user):
@@ -74,6 +75,7 @@ def _user_payload(user):
 
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class CsrfView(APIView):
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -81,6 +83,7 @@ class CsrfView(APIView):
 
 
 class RegisterView(APIView):
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -107,6 +110,7 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -117,7 +121,10 @@ class LoginView(APIView):
         user_payload = data['user']
         # Send login notification email — fire and forget, never block login on email failures
         try:
-            send_login_success_email_task.delay(user_payload['email'], user_payload['name'])
+            send_login_success_email_task.delay(
+                user_payload['email'], user_payload['name'],
+                request.META.get('HTTP_USER_AGENT', '')[:300],
+            )
         except Exception:
             pass
 
@@ -133,6 +140,7 @@ class LoginView(APIView):
 
 
 class TokenRefreshView(APIView):
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -159,6 +167,7 @@ class TokenRefreshView(APIView):
 
 
 class LogoutView(APIView):
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -183,6 +192,8 @@ class MeView(APIView):
 
 
 class SessionView(APIView):
+    # An expired/invalid access cookie means "not logged in", not a 401 error.
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -204,6 +215,7 @@ class PasswordResetRequestView(APIView):
     """
     Request a password reset. Sends an email with reset link.
     """
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -223,29 +235,13 @@ class PasswordResetRequestView(APIView):
 
             reset_url = f"{settings.FRONTEND_URL}/account/reset-password?uid={uid_str}&token={token}"
 
-            print(f"\n{'='*60}")
-            print(f"PASSWORD RESET LINK FOR: {user.email}")
-            print(f"{'='*60}")
-            print(f"{reset_url}")
-            print(f"{'='*60}\n")
+            if settings.DEBUG:
+                print(f"\nPASSWORD RESET LINK FOR {user.email}:\n{reset_url}\n")
 
-            subject = 'Password Reset Request'
-            message = f"""Hello {user.first_name or user.username},
-
-You requested a password reset for your Crumbs account.
-
-Click the link below to reset your password:
-{reset_url}
-
-This link will expire in 1 hour.
-
-If you didn't request this, please ignore this email.
-
-Best regards,
-The Crumbs Team"""
-
-            # Send email asynchronously using Celery
-            send_password_reset_email_task.delay(subject, message, user.email)
+            try:
+                send_password_reset_email_task.delay(user.email, user.first_name or user.username, reset_url)
+            except Exception:
+                pass
 
         return Response(
             {
@@ -259,6 +255,7 @@ class PasswordResetConfirmView(APIView):
     """
     Confirm password reset with token and set new password.
     """
+    authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -277,7 +274,7 @@ class PasswordResetConfirmView(APIView):
             )
         except Exception:
             return Response(
-                {'error': 'An error occurred while resetting your password.'},
+                {'detail': 'Something went wrong while resetting your password. Please try again.'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 

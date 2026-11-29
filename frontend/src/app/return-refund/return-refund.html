@@ -1,76 +1,70 @@
 <app-header></app-header>
 
+<!-- Content is served from the knowledge base (Django admin → Knowledge Base → Policy pages). -->
 <div class="page-wrapper">
   <div class="page-container">
-    <div class="title">Return &amp; Refund Policy</div>
+    <div class="title">{{ page()?.title || 'Return & Refund Policy' }}</div>
     <nav class="breadcrumb">
       <span><a href="/">Home</a></span>&nbsp;>&nbsp;<span class="active">Return &amp; Refund</span>
     </nav>
 
-    <p class="intro">
-      Your satisfaction is our priority. Please read our return and refund policy carefully before placing an order.
-    </p>
+    @if (page(); as p) {
+      @if (p.intro) {
+        <p class="intro kb-rich" [innerHTML]="p.intro"></p>
+      }
 
-    <section>
-      <h3>Our Return Policy</h3>
-      <p>
-        Since our products are food items, we follow strict hygiene and safety standards. We accept returns only in
-        the following circumstances:
-      </p>
-      <ul>
-        <li>The product received is damaged or broken during transit.</li>
-        <li>The wrong item was delivered to you.</li>
-        <li>The product received is past its expiry date.</li>
-      </ul>
-      <p>
-        Returns must be reported within <strong>48 hours</strong> of delivery with supporting photographs sent to our
-        customer support team.
-      </p>
-    </section>
+      @for (s of sections('section'); track s.id) {
+        <section [attr.id]="s.anchor || null">
+          @if (s.heading) { <h3>{{ s.heading }}</h3> }
+          @for (para of paragraphs(s.body); track $index) {
+            <p class="kb-rich" [innerHTML]="para"></p>
+          }
+          @if (s.items.length) {
+            @if (s.list_style === 'numbered') {
+              <ol>
+                @for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }
+              </ol>
+            } @else {
+              <ul>
+                @for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }
+              </ul>
+            }
+          }
+          @if (s.footer) {
+            <p class="kb-rich" [innerHTML]="s.footer"></p>
+          }
+        </section>
+      }
 
-    <section>
-      <h3>Non-Returnable Items</h3>
-      <p>
-        Due to the perishable nature of food products, we are unable to accept returns for:
+      @for (s of sections('contact'); track s.id) {
+        <div class="contact-section">
+          @if (s.heading) { <h3>{{ s.heading }}</h3> }
+          @for (para of paragraphs(s.body); track $index) {
+            <p class="kb-rich" [innerHTML]="para"></p>
+          }
+          @if (s.show_contact_details) {
+            <ul>
+              <li><strong>Email:</strong>&ngsp;<a [href]="'mailto:' + store()['email']">{{ store()['email'] }}</a></li>
+              <li><strong>Phone / WhatsApp:</strong> {{ store()['phone'] }}</li>
+              <li><strong>{{ store()['business_days'] }}:</strong> {{ store()['business_hours'] }}</li>
+            </ul>
+          }
+          @if (s.cta_label) {
+            <a [href]="s.cta_link" class="cta-btn">{{ s.cta_label }}</a>
+          }
+        </div>
+      }
+    } @else if (failed()) {
+      <p class="intro">
+        We couldn't load this page right now. Please refresh, or <a href="/contact">contact us</a> for help.
       </p>
-      <ul>
-        <li>Opened or partially consumed products.</li>
-        <li>Products returned after 48 hours of delivery.</li>
-        <li>Orders where the packaging is intact and product is undamaged.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h3>Refund Process</h3>
-      <p>
-        Once your return request is approved, refunds are processed within <strong>5–7 working days</strong> to your
-        original payment method. You will receive an email confirmation once the refund has been initiated.
-      </p>
-      <ol>
-        <li>Contact us within 48 hours of delivery with your order ID and photos of the issue.</li>
-        <li>Our team will review your request and respond within 1–2 working days.</li>
-        <li>If approved, the refund will be credited to your original payment method.</li>
-      </ol>
-    </section>
-
-    <section>
-      <h3>Cancellation Policy</h3>
-      <p>
-        Orders can be cancelled within <strong>12 hours</strong> of placement, provided they have not yet been
-        dispatched. Once an order is shipped, cancellations are not possible. To cancel, contact us immediately via
-        email or phone.
-      </p>
-    </section>
-
-    <div class="contact-section">
-      <h3>Reach Out to Us</h3>
-      <ul>
-        <li><strong>Email:</strong> <a href="mailto:info@crumbs.in">info@crumbs.in</a></li>
-        <li><strong>Phone / WhatsApp:</strong> +91-9123456789</li>
-        <li><strong>Mon – Fri:</strong> 9 am to 5 pm</li>
-      </ul>
-      <a href="/contact" class="cta-btn">Contact Support</a>
-    </div>
+    } @else {
+      <div class="kb-loading">
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line short"></div>
+      </div>
+    }
   </div>
 </div>
 

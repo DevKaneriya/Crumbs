@@ -1,6 +1,7 @@
 # Django Core
 Django==5.1.7
 djangorestframework==3.15.2
+drf-spectacular==0.28.0
 djangorestframework_simplejwt==5.3.1
 django-cors-headers==4.3.1
 django-filter==24.2
@@ -30,3 +31,8 @@ requests==2.31.0
 
 # Payment Gateway
 razorpay==1.4.2
+
+# Chatbot (LangChain; Gemini free tier by default, Anthropic optional)
+langchain==1.5.0
+langchain-anthropic==1.7.10
+langchain-google-genai==4.5.0

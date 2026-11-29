@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, signal, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ChatWidget } from './chat-widget/chat-widget';
 
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule, ChatWidget],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

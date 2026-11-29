@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { csrfInterceptor } from './csrf.interceptor';
+import { authRefreshInterceptor } from './auth-refresh.interceptor';
 import { Auth } from '../services/auth';
 
 export const appConfig: ApplicationConfig = {
@@ -13,7 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(Auth).initialize()),
     provideHttpClient(
       withFetch(),
-      withInterceptors([csrfInterceptor])
+      withInterceptors([csrfInterceptor, authRefreshInterceptor])
     ),
   ]
 };

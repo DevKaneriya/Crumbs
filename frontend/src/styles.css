@@ -92,3 +92,31 @@ h4 {
     }
 
 }
+/* ─── Knowledge-base rich text (policy pages) ─────────────────────────────
+   Policy text is rendered with [innerHTML], which component-scoped CSS
+   cannot reach, so link styling and the loading skeleton live here.        */
+.kb-rich a {
+  color: #5a2d2d;
+  text-decoration: underline;
+}
+
+.kb-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.kb-skel-line {
+  height: 18px;
+  width: 100%;
+}
+
+.kb-skel-line.short {
+  width: 60%;
+}
+
+/* Keep in-page anchor targets clear of the pinned header */
+html {
+  scroll-padding-top: 76px;
+}

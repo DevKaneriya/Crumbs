@@ -1,61 +1,64 @@
 <app-header></app-header>
 
+<!-- Content is served from the knowledge base (Django admin → Knowledge Base → Policy pages). -->
 <div class="page-wrapper">
   <div class="page-container">
-    <div class="title">Track Your Order</div>
+    <div class="title">{{ page()?.title || 'Track Your Order' }}</div>
     <nav class="breadcrumb">
       <span><a href="/">Home</a></span>&nbsp;>&nbsp;<span class="active">Track Your Order</span>
     </nav>
 
-    <p class="intro">
-      Place your order and we'll take care of the rest. Here's everything you need to know about tracking
-      your Crumbs delivery.
-    </p>
+    @if (page(); as p) {
+      @if (p.intro) {
+        <p class="intro kb-rich" [innerHTML]="p.intro"></p>
+      }
 
-    <div class="steps-section">
-      <h3>How Order Tracking Works</h3>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-body">
-            <strong>Order Confirmed</strong>
-            <p>You'll receive a confirmation email immediately after placing your order.</p>
+      @for (s of sections('steps'); track s.id) {
+        <div class="steps-section" [attr.id]="s.anchor || null">
+          @if (s.heading) { <h3>{{ s.heading }}</h3> }
+          <div class="steps">
+            @for (item of s.items; track $index) {
+              <div class="step">
+                <div class="step-num">{{ $index + 1 }}</div>
+                <div class="step-body">
+                  <strong>{{ itemTitle(item) }}</strong>
+                  <p class="kb-rich" [innerHTML]="itemText(item)"></p>
+                </div>
+              </div>
+            }
           </div>
         </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-body">
-            <strong>Order Dispatched</strong>
-            <p>We typically dispatch orders within 2 working days of confirmation.</p>
-          </div>
+      }
+
+      @for (s of sections('contact'); track s.id) {
+        <div class="contact-section">
+          @if (s.heading) { <h3>{{ s.heading }}</h3> }
+          @for (para of paragraphs(s.body); track $index) {
+            <p class="kb-rich" [innerHTML]="para"></p>
+          }
+          @if (s.show_contact_details) {
+            <ul>
+              <li><strong>Email:</strong>&ngsp;<a [href]="'mailto:' + store()['email']">{{ store()['email'] }}</a></li>
+              <li><strong>Phone / WhatsApp:</strong> {{ store()['phone'] }}</li>
+              <li><strong>{{ store()['business_days'] }}:</strong> {{ store()['business_hours'] }}</li>
+            </ul>
+          }
+          @if (s.cta_label) {
+            <a [href]="s.cta_link" class="cta-btn">{{ s.cta_label }}</a>
+          }
         </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-body">
-            <strong>Tracking Details Shared</strong>
-            <p>Once shipped, a tracking number will be sent to your registered email or phone number.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">4</div>
-          <div class="step-body">
-            <strong>Delivered to Your Door</strong>
-            <p>Most orders are delivered within 5–7 working days from dispatch.</p>
-          </div>
-        </div>
+      }
+    } @else if (failed()) {
+      <p class="intro">
+        We couldn't load this page right now. Please refresh, or <a href="/contact">contact us</a> for help.
+      </p>
+    } @else {
+      <div class="kb-loading">
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line short"></div>
       </div>
-    </div>
-
-    <div class="contact-section">
-      <h3>Need Help With Your Order?</h3>
-      <p>If you haven't received your tracking details or have questions about your delivery, reach out to us:</p>
-      <ul>
-        <li><strong>Email:</strong> <a href="mailto:info@crumbs.in">info@crumbs.in</a></li>
-        <li><strong>Phone / WhatsApp:</strong> +91-9123456789</li>
-        <li><strong>Mon – Fri:</strong> 9 am to 5 pm</li>
-      </ul>
-      <a href="/contact" class="cta-btn">Contact Support</a>
-    </div>
+    }
   </div>
 </div>
 

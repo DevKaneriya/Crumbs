@@ -1,0 +1,13 @@
+New sign-in to your Crumbs account
+
+Hi {{ name }}, your Crumbs account was just signed in to.
+
+When: {{ when }}{% if device %}
+Device: {{ device }}{% endif %}
+
+Was this you? Then there's nothing you need to do.
+If you don't recognise this sign-in, reset your password straight away:
+{{ reset_url }}
+
+Warm regards,
+The Crumbs Team

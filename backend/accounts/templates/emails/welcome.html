@@ -1,0 +1,25 @@
+{% extends "emails/base.html" %}
+
+{% block preheader %}Your Crumbs account is ready. Here's what you can do next.{% endblock %}
+
+{% block content %}
+<h1 class="h1" style="margin:0 0 16px; font-family:Georgia, 'Times New Roman', serif; font-size:26px; line-height:34px; font-weight:bold; color:#2b1a14;">
+  Welcome to Crumbs, {{ name }}!
+</h1>
+<p style="margin:0 0 16px; font-size:15px; line-height:24px;">
+  Thanks for creating an account. We're so glad you're here. Every jar of our mukhwas is made in small batches,
+  just the way it's been enjoyed after meals for generations.
+</p>
+<p style="margin:0 0 8px; font-size:15px; line-height:24px;">With your account you can:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 4px;">
+  <tr><td style="padding:4px 0; font-size:15px; line-height:22px;">&#127873;&nbsp; Check out faster with saved addresses</td></tr>
+  <tr><td style="padding:4px 0; font-size:15px; line-height:22px;">&#128230;&nbsp; Track every order in one place</td></tr>
+  <tr><td style="padding:4px 0; font-size:15px; line-height:22px;">&#10084;&#65039;&nbsp; Keep a wishlist and your cart across devices</td></tr>
+</table>
+
+{% include "emails/_button.html" with url=shop_url label="Start shopping" %}
+
+<p style="margin:0 0 8px; font-size:14px; line-height:22px; color:#7a6a63;">
+  Not sure where to start? Our best sellers are a great first pick.
+</p>
+{% endblock %}

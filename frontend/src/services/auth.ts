@@ -53,28 +53,27 @@ export class Auth {
 
       this.initializeCsrfCookie();
 
-      // First try to refresh the access token using the refresh token cookie
-      const refreshed = await this.refreshAccessToken();
-      
-      // Then check the current session
-      const session = await this.getSession();
+      // A still-valid access cookie restores the session straight away.
+      let session = await this.getSession();
+
+      // Access token expired (it lasts 1 hour): use the 7-day refresh cookie, then check again.
+      if (!session.authenticated && await this.refreshAccessToken()) {
+        session = await this.getSession();
+      }
+
       if (session.authenticated && session.user) {
         // Session restore (page refresh): load from DB, do NOT re-sync local
         this.setCurrentUser(session.user, false);
         return;
       }
 
-      // If session check failed but we refreshed, try session again
-      if (refreshed && !session.authenticated) {
-        const refreshedSession = await this.getSession();
-        if (refreshedSession.authenticated && refreshedSession.user) {
-          this.setCurrentUser(refreshedSession.user, false);
-          return;
-        }
+      if (this.loadSavedUser()) {
+        // Was logged in but the session has ended: drop the account's cart/wishlist from this device.
+        this.clearCurrentUser();
+      } else {
+        // Guest: keep their locally saved cart and wishlist.
+        this.currentUserSubject.next(null);
       }
-
-      // No valid session - clear everything
-      this.clearCurrentUser();
     })();
 
     return this.initPromise;
@@ -156,6 +155,13 @@ export class Auth {
     return null;
   }
 
+  /** Called by the auth interceptor when the session can't be renewed any more. */
+  handleSessionExpired() {
+    if (this.currentUserSubject.value || this.loadSavedUser()) {
+      this.clearCurrentUser();
+    }
+  }
+
   isLoggedIn() {
     return !!this.currentUserSubject.value;
   }
@@ -169,6 +175,9 @@ export class Auth {
   }
 
   private loadSavedUser(): AuthUser | null {
+    if (!this.isBrowser()) {
+      return null;
+    }
     const savedUser = localStorage.getItem(this.storageKey);
     if (!savedUser) {
       return null;

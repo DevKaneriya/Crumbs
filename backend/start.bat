@@ -28,4 +28,4 @@ echo ==========================================
 echo All background services started!
 echo Starting Django Web Server...
 echo ==========================================
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8001

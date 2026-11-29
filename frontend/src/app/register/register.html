@@ -7,25 +7,79 @@
         <div class="content">
             Please fill in the form below to create an account.
         </div>
-        <form (ngSubmit)="register()">
+        <form (ngSubmit)="register()" novalidate>
 
-            <input [(ngModel)]="firstName" name="firstName" placeholder="First Name">
+            <div class="field">
+                <input [(ngModel)]="firstName" name="firstName" placeholder="First Name" autocomplete="given-name"
+                       [class.invalid]="fieldErrors.first_name" (ngModelChange)="clearError('first_name')"
+                       [attr.aria-invalid]="!!fieldErrors.first_name" aria-describedby="first-name-error">
+                @if (fieldErrors.first_name) {
+                    <div id="first-name-error" class="field-error">
+                        <i class="bi bi-exclamation-circle"></i> {{ fieldErrors.first_name }}
+                    </div>
+                }
+            </div>
 
-            <input [(ngModel)]="lastName" name="lastName" placeholder="Last Name">
+            <div class="field">
+                <input [(ngModel)]="lastName" name="lastName" placeholder="Last Name" autocomplete="family-name"
+                       [class.invalid]="fieldErrors.last_name" (ngModelChange)="clearError('last_name')"
+                       [attr.aria-invalid]="!!fieldErrors.last_name" aria-describedby="last-name-error">
+                @if (fieldErrors.last_name) {
+                    <div id="last-name-error" class="field-error">
+                        <i class="bi bi-exclamation-circle"></i> {{ fieldErrors.last_name }}
+                    </div>
+                }
+            </div>
 
-            <input [(ngModel)]="email" name="email" placeholder="Email">
+            <div class="field">
+                <input [(ngModel)]="email" name="email" type="email" placeholder="Email" autocomplete="email"
+                       [class.invalid]="fieldErrors.email" (ngModelChange)="clearError('email')"
+                       [attr.aria-invalid]="!!fieldErrors.email" aria-describedby="email-error">
+                @if (fieldErrors.email) {
+                    <div id="email-error" class="field-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span>
+                            {{ fieldErrors.email }}
+                            @if (emailExists) {
+                                <a routerLink="/account/login" class="inline-link">Log in</a> or
+                                <a routerLink="/account/forgot-password" class="inline-link">reset your password</a>.
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
 
-            <input [(ngModel)]="password" name="password" type="password" placeholder="Password">
+            <div class="field">
+                <input [(ngModel)]="password" name="password" type="password" placeholder="Password"
+                       autocomplete="new-password"
+                       [class.invalid]="fieldErrors.password" (ngModelChange)="clearError('password')"
+                       [attr.aria-invalid]="!!fieldErrors.password" aria-describedby="password-help">
+                @if (fieldErrors.password) {
+                    <div id="password-help" class="field-error">
+                        <i class="bi bi-exclamation-circle"></i> {{ fieldErrors.password }}
+                    </div>
+                } @else {
+                    <div id="password-help" class="field-hint">At least 8 characters. Avoid common or all-number passwords.</div>
+                }
+            </div>
 
-            <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-            <div *ngIf="successMessage" class="success">{{ successMessage }}</div>
+            @if (errorMessage) {
+                <div class="alert alert-error" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i><span>{{ errorMessage }}</span>
+                </div>
+            }
+            @if (successMessage) {
+                <div class="alert alert-success" role="status">
+                    <i class="bi bi-check-circle-fill"></i><span>{{ successMessage }}</span>
+                </div>
+            }
 
             <button class="submit" type="submit" [disabled]="isSubmitting">
                 {{ isSubmitting ? 'Creating Account...' : 'Create Account' }}
             </button>
 
             <div class="register">
-                Already have an account? <a href="/account/login"> Login</a>
+                Already have an account? <a routerLink="/account/login"> Login</a>
             </div>
 
         </form>

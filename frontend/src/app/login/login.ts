@@ -4,7 +4,9 @@ import { Auth } from '../../services/auth';
 import { FormsModule } from '@angular/forms';
 import { Header } from "../header/header";
 import { Footer } from "../footer/footer";
+import { parseApiError } from '../shared/api-errors';
 
+type LoginField = 'email' | 'password';
 
 @Component({
   selector: 'app-login',
@@ -20,6 +22,7 @@ export class Login implements OnInit {
   isSubmitting = false;
   errorMessage = '';
   successMessage = '';
+  fieldErrors: Partial<Record<LoginField, string>> = {};
   isLoggingOut = false;
   private returnUrl: string = '/';
 
@@ -34,19 +37,35 @@ export class Login implements OnInit {
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
   }
 
+  clearError(field: LoginField) {
+    if (this.fieldErrors[field]) {
+      this.fieldErrors = { ...this.fieldErrors, [field]: '' };
+    }
+    this.errorMessage = '';
+  }
+
   login() {
-    this.isSubmitting = true;
     this.errorMessage = '';
     this.successMessage = '';
-    this.auth.login({ email: this.email, password: this.password }).subscribe({
+
+    const errors: Partial<Record<LoginField, string>> = {};
+    if (!this.email.trim()) errors.email = 'Please enter your email address.';
+    if (!this.password) errors.password = 'Please enter your password.';
+    this.fieldErrors = errors;
+    if (Object.keys(errors).length) return;
+
+    this.isSubmitting = true;
+    this.auth.login({ email: this.email.trim(), password: this.password }).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.successMessage = 'Login successful. Redirecting...';
         this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
       },
-      error: () => {
+      error: (err) => {
         this.isSubmitting = false;
-        this.errorMessage = 'Login failed. Please check your email and password.';
+        const parsed = parseApiError(err, "We couldn't log you in. Please try again.");
+        this.fieldErrors = parsed.fields as Partial<Record<LoginField, string>>;
+        this.errorMessage = parsed.message;
       }
     });
   }
@@ -58,9 +77,9 @@ export class Login implements OnInit {
         this.isLoggingOut = false;
         this.router.navigate(['/account/login'], { replaceUrl: true });
       },
-      error: () => {
+      error: (err) => {
         this.isLoggingOut = false;
-        this.errorMessage = 'Logout failed. Please try again.';
+        this.errorMessage = parseApiError(err, 'Logout failed. Please try again.').message;
       }
     });
   }

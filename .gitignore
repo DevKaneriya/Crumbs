@@ -64,6 +64,11 @@ dump.rdb
 backend/complete_surili_catalog.json
 backend/complete_surili_catalog_user_uploaded.json
 
+# Database backups
+backend/backup_data.json
+backend/full_backup.json
+backend/backups/*.json
+
 # Redis Windows binary (downloaded locally by start.bat)
 backend/Redis/
 

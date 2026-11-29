@@ -7,19 +7,38 @@
     <div class="content">
       Please enter your email and password to log in.
     </div>
-    <form (ngSubmit)="login()">
+    <form (ngSubmit)="login()" novalidate>
 
-      <input [(ngModel)]="email" name="email" placeholder="Email">
+      <div class="field">
+        <input [(ngModel)]="email" name="email" type="email" placeholder="Email" autocomplete="email"
+               [class.invalid]="fieldErrors.email" (ngModelChange)="clearError('email')"
+               [attr.aria-invalid]="!!fieldErrors.email" aria-describedby="login-email-error">
+        @if (fieldErrors.email) {
+          <div id="login-email-error" class="field-error"><i class="bi bi-exclamation-circle"></i> {{ fieldErrors.email }}</div>
+        }
+      </div>
 
-      <input [(ngModel)]="password" name="password" type="password" placeholder="Password">
+      <div class="field">
+        <input [(ngModel)]="password" name="password" type="password" placeholder="Password"
+               autocomplete="current-password"
+               [class.invalid]="fieldErrors.password" (ngModelChange)="clearError('password')"
+               [attr.aria-invalid]="!!fieldErrors.password" aria-describedby="login-password-error">
+        @if (fieldErrors.password) {
+          <div id="login-password-error" class="field-error"><i class="bi bi-exclamation-circle"></i> {{ fieldErrors.password }}</div>
+        }
+      </div>
 
       <a routerLink="/account/forgot-password" class="forgot">Forgot Your Password?</a>
 
       @if (errorMessage) {
-        <div class="error">{{ errorMessage }}</div>
+        <div class="alert alert-error" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i><span>{{ errorMessage }}</span>
+        </div>
       }
       @if (successMessage) {
-        <div class="success">{{ successMessage }}</div>
+        <div class="alert alert-success" role="status">
+          <i class="bi bi-check-circle-fill"></i><span>{{ successMessage }}</span>
+        </div>
       }
 
       <button class="submit" type="submit" [disabled]="isSubmitting">
@@ -27,11 +46,11 @@
       </button>
 
       <div class="register">
-      New customer? <a href="/account/register"> Create an account  </a>
+      New customer? <a routerLink="/account/register"> Create an account  </a>
     </div>
 
     </form>
-    
+
   </div>
 
 </div>

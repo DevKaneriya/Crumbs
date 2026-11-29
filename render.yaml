@@ -58,6 +58,13 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+      # Chatbot — widget stays hidden until CHATBOT_API_KEY is set in the Render dashboard
+      - key: CHATBOT_API_KEY
+        sync: false
+      - key: CHATBOT_PROVIDER
+        value: google_genai
+      - key: CHATBOT_MODEL
+        value: gemini-3.5-flash-lite
 
   # Redis Instance
   - type: redis

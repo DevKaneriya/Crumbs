@@ -1,4 +1,5 @@
 <app-header></app-header>
+<!-- Contact details come from the knowledge base (Django admin → Knowledge Base → Store info). -->
 
 <div class="page-wrapper">
 
@@ -20,20 +21,20 @@
       <div class="info-card">
         <div class="card-icon"><i class="bi bi-telephone-fill"></i></div>
         <h3>Call Us</h3>
-        <p>+91-9123456789</p>
-        <span class="card-note">Mon – Fri &nbsp;|&nbsp; 9 am – 5 pm</span>
+        <p>{{ store()['phone'] }}</p>
+        <span class="card-note">{{ store()['business_days'] }} &nbsp;|&nbsp; {{ store()['business_hours'] }}</span>
       </div>
       <div class="info-card">
         <div class="card-icon"><i class="bi bi-envelope-fill"></i></div>
         <h3>Email Us</h3>
-        <p><a href="mailto:info@crumbs.in">info@crumbs.in</a></p>
-        <span class="card-note">We reply within 1–2 working days</span>
+        <p><a [href]="'mailto:' + store()['email']">{{ store()['email'] }}</a></p>
+        <span class="card-note">{{ store()['email_response_time'] }}</span>
       </div>
       <div class="info-card">
         <div class="card-icon"><i class="bi bi-geo-alt-fill"></i></div>
         <h3>Our Address</h3>
-        <p>6/B, Complex, Ahmedabad, Gujarat – 380053</p>
-        <span class="card-note">Certified kitchen facility</span>
+        <p>{{ store()['address'] }}</p>
+        <span class="card-note">{{ store()['address_note'] }}</span>
       </div>
     </div>
 
@@ -49,22 +50,22 @@
         <ul class="detail-list">
           <li>
             <span class="detail-label"><i class="bi bi-building"></i>&nbsp; Manufactured by</span>
-            <span>Crumbs Products</span>
+            <span>{{ store()['company_name'] }}</span>
           </li>
           <li>
             <span class="detail-label"><i class="bi bi-patch-check-fill"></i>&nbsp; FSSAI License</span>
-            <span>10101010101010</span>
+            <span>{{ store()['fssai_license'] }}</span>
           </li>
           <li>
             <span class="detail-label"><i class="bi bi-clock-fill"></i>&nbsp; Working Hours</span>
-            <span>Monday to Friday, 9 am – 5 pm</span>
+            <span>{{ store()['business_hours_long'] }}</span>
           </li>
           <li>
             <span class="detail-label"><i class="bi bi-whatsapp"></i>&nbsp; WhatsApp</span>
-            <span>+91-9123456789</span>
+            <span>{{ store()['whatsapp'] }}</span>
           </li>
         </ul>
-        <a href="mailto:info@crumbs.in" class="cta-btn">
+        <a [href]="'mailto:' + store()['email']" class="cta-btn">
           <i class="bi bi-envelope"></i>&nbsp; Send us an Email
         </a>
       </div>
