@@ -1,15 +1,10 @@
 import { Component } from '@angular/core';
-import { Header } from "../header/header";
-import { Footer } from "../footer/footer";
-import { KbPageComponent } from '../shared/kb-page';
+import { KbLayout } from '../shared/kb-layout/kb-layout';
 
 @Component({
   selector: 'app-privacy-policy',
   standalone: true,
-  imports: [Header, Footer],
-  templateUrl: './privacy-policy.html',
-  styleUrl: './privacy-policy.css'
+  imports: [KbLayout],
+  template: `<app-kb-layout slug="privacy" title="Privacy Policy"></app-kb-layout>`
 })
-export class PrivacyPolicy extends KbPageComponent {
-  protected readonly slug = 'privacy';
-}
+export class PrivacyPolicy {}

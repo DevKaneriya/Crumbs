@@ -1,34 +1,31 @@
-<div class="heading">
-    <div class="header">
-        What People Are Saying
-    </div>
-    
+<div class="heading section-head">
+    <span class="eyebrow">Loved by Families</span>
+    <h2 class="section-title">What People Are Saying</h2>
+    <p class="section-sub">Real words from people who make Crumbs part of their after-meal ritual.</p>
 </div>
 <div class="slickSlider">
     <div class="feedbackcarousel" style="max-width: 100%">
 
         <div class="card_carousel cards" *ngFor=" let item of feedback">
-            <div class="feedback" >
+            <figure class="feedback">
 
-                <div class="ratings">
-                    <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+                <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+
+                <div class="ratings" role="img" [attr.aria-label]="item.stars + ' out of 5 stars'">
+                    <span *ngFor="let n of [1, 2, 3, 4, 5]" [class.off]="n > item.stars">&#9733;</span>
                 </div>
 
-                <div class="feedback-header">
-                    {{item.header}}
+                <figcaption class="feedback-header">{{item.header}}</figcaption>
+
+                <blockquote class="feedback-content">{{item.content}}</blockquote>
+
+                <div class="author">
+                    <span class="avatar" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+                    <span class="feedback-name">{{item.name}}</span>
                 </div>
 
-                <div class="feedback-content">
-                    {{item.content}}
-                </div>
-
-                <div class="feedback-name">
-                    {{item.name}}
-                </div>
-
-            </div>
+            </figure>
         </div>
-
 
     </div>
 </div>

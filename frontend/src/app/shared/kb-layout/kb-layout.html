@@ -1,0 +1,106 @@
+<app-header></app-header>
+
+<main (click)="onClick($event)">
+  <app-help-hero [title]="page()?.title || title" [intro]="page()?.intro || ''"></app-help-hero>
+
+  <div class="wrap" [class.with-toc]="toc().length">
+    @if (page(); as p) {
+      @if (toc().length) {
+        <aside class="toc">
+          <h2>On this page</h2>
+          <ol>
+            @for (s of toc(); track s.id) {
+              <li><a [href]="'/' + slug + '#' + id(s)" (click)="jump($event, s)">{{ s.heading }}</a></li>
+            }
+          </ol>
+        </aside>
+      }
+
+      <div class="content">
+        @if (p.notice) {
+          <p class="notice"><i class="bi bi-info-circle"></i><span class="kb-rich" [innerHTML]="p.notice"></span></p>
+        }
+
+        @for (s of main(); track s.id) {
+          <section [id]="id(s)" [class.plain]="s.layout !== 'section'">
+            @if (s.heading) {
+              <h2>@if (s.icon) { <i [class]="s.icon" aria-hidden="true"></i> }{{ s.heading }}</h2>
+            }
+            @for (para of paragraphs(s.body); track $index) {
+              <p class="kb-rich" [innerHTML]="para"></p>
+            }
+
+            @if (s.layout === 'steps') {
+              <ol class="steps">
+                @for (item of s.items; track $index) {
+                  <li>
+                    <span class="num" aria-hidden="true">{{ $index + 1 }}</span>
+                    <h3>{{ itemTitle(item) }}</h3>
+                    <p class="kb-rich" [innerHTML]="itemText(item)"></p>
+                  </li>
+                }
+              </ol>
+            } @else if (s.layout === 'cards') {
+              <div class="cards">
+                @for (item of s.items; track $index) {
+                  <article>
+                    @if (itemIcon(item)) { <i [class]="itemIcon(item)" aria-hidden="true"></i> }
+                    <h3>{{ itemTitle(item) }}</h3>
+                    <p class="kb-rich" [innerHTML]="itemText(item)"></p>
+                  </article>
+                }
+              </div>
+            } @else if (s.items.length && s.list_style === 'numbered') {
+              <ol class="list">@for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }</ol>
+            } @else if (s.items.length) {
+              <ul class="list">@for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }</ul>
+            }
+
+            @if (s.footer) { <p class="after kb-rich" [innerHTML]="s.footer"></p> }
+          </section>
+        }
+
+        @if (slug === 'track-order') { <a class="btn-pill orders" routerLink="/account">See your orders</a> }
+
+        @if (sections('contact').length) {
+          <div class="help">
+            @for (s of sections('contact'); track s.id) {
+              <section [id]="id(s)">
+                @if (s.heading) { <h2>{{ s.heading }}</h2> }
+                @for (para of paragraphs(s.body); track $index) {
+                  <p class="kb-rich" [innerHTML]="para"></p>
+                }
+                @if (s.items.length) {
+                  <ol class="list">@for (item of s.items; track $index) { <li class="kb-rich" [innerHTML]="itemText(item)"></li> }</ol>
+                }
+                @if (s.footer) { <p class="kb-rich" [innerHTML]="s.footer"></p> }
+                @if (s.show_contact_details) {
+                  <ul class="details">
+                    @if (slug === 'privacy') {
+                      <li><i class="bi bi-person"></i><span>{{ store()['grievance_officer'] }}, {{ store()['company_name'] }}</span></li>
+                    }
+                    <li><i class="bi bi-envelope"></i><a [href]="'mailto:' + store()['email']">{{ store()['email'] }}</a></li>
+                    <li><i class="bi bi-telephone"></i><a [href]="'tel:' + store()['phone_e164']">{{ store()['phone'] }}</a></li>
+                    <li><i class="bi bi-clock"></i><span>{{ store()['business_days'] }}, {{ store()['business_hours'] }}</span></li>
+                  </ul>
+                }
+                @if (s.cta_label) { <a class="btn-pill" [routerLink]="s.cta_link">{{ s.cta_label }}</a> }
+              </section>
+            }
+          </div>
+        }
+      </div>
+    } @else if (failed()) {
+      <p class="notice"><i class="bi bi-info-circle"></i>
+        <span>We couldn't load this page right now. Please refresh, or <a routerLink="/contact">contact us</a> for help.</span></p>
+    } @else {
+      <div class="kb-loading">
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line"></div>
+        <div class="skeleton kb-skel-line short"></div>
+      </div>
+    }
+  </div>
+</main>
+
+<app-footer></app-footer>

@@ -1,0 +1,67 @@
+main { display: block; background: var(--surface); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 88px; }
+.wrap.with-toc { max-width: 1120px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 64px; align-items: start; }
+
+/* On this page */
+.toc { position: sticky; top: 100px; }
+.toc h2 { margin-bottom: 14px; font-family: var(--head-font); font-size: 14px; font-weight: 700; color: var(--ink); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { display: block; padding: 9px 0; font-size: 15px; line-height: 1.4; color: var(--ink-soft); text-decoration: none; }
+.toc a:hover { color: var(--maroon); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Reading column */
+.content > section { padding: 36px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.content > section:first-child, .content > .notice + section { padding-top: 0; border-top: 0; }
+h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+h2 i { font-size: 20px; color: var(--orange-deep); }
+p, .list li { font-size: 17px; line-height: 1.75; color: var(--ink-soft); }
+p + p { margin-top: 14px; }
+.content > section > p, .list { max-width: 68ch; }
+.list { margin: 16px 0 0; padding-left: 24px; }
+.list li { margin-bottom: 8px; padding-left: 6px; }
+.list li::marker { color: var(--orange-deep); font-weight: 700; }
+.after { margin-top: 18px; }
+
+.notice { display: flex; gap: 12px; margin-bottom: 40px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--surface-warm); font-size: 15px; line-height: 1.65; }
+.notice i { color: var(--orange-deep); font-size: 18px; }
+
+/* Order journey */
+.steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.steps li { position: relative; }
+.steps li:not(:last-child)::after { content: ''; position: absolute; top: 22px; left: 56px; right: -12px; border-top: 2px dashed rgba(224, 138, 0, .45); }
+.num { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 50%; background: var(--maroon); color: #fff; font-family: var(--serif); font-size: 19px; font-weight: 600; }
+h3 { margin-bottom: 6px; font-family: var(--head-font); font-size: 17px; font-weight: 700; color: var(--ink); }
+.steps p, .cards p { font-size: 15px; line-height: 1.65; }
+
+/* Offer cards */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.cards i { display: block; margin-bottom: 14px; font-size: 30px; color: var(--orange-deep); }
+
+/* Contact block */
+.help { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 40px; margin-top: 28px; padding: 36px; border-radius: var(--radius-lg); background: var(--surface-warm); }
+.help h2 { font-size: 23px; }
+.help p, .help .list li { font-size: 16px; }
+.details { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.details li { display: flex; gap: 12px; font-size: 16px; color: var(--ink); }
+.details i { color: var(--orange-deep); }
+.details a { color: var(--ink); text-underline-offset: 3px; }
+.btn-pill { margin-top: 24px; text-decoration: none; }
+.btn-pill.orders { margin: 0 0 24px; }
+
+@media (max-width: 960px) {
+  .wrap.with-toc { grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 760px; }
+  .toc { position: static; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .toc h2 { margin-bottom: 6px; }
+}
+@media (max-width: 768px) {
+  .wrap { padding: 36px 20px 64px; }
+  .content > section { padding: 28px 0; }
+  h2 { font-size: 22px; }
+  p, .list li { font-size: 16px; }
+  .steps { grid-template-columns: 1fr; gap: 0; }
+  .steps li { padding: 0 0 28px 62px; }
+  .num { position: absolute; left: 0; top: 0; }
+  .steps li:not(:last-child)::after { top: 50px; bottom: 6px; left: 21px; right: auto; border-top: 0; border-left: 2px dashed rgba(224, 138, 0, .45); }
+  .cards { grid-template-columns: 1fr; gap: 26px; }
+  .help { grid-auto-flow: row; padding: 26px 22px; gap: 34px; }
+}

@@ -18,6 +18,8 @@ export class SearchSmall {
     private router: Router,
     public state: Searchservice) { }
 
+  popular = ['Mukhwas', 'Supari', 'Churan', 'Pan', 'Sugar Free', 'Gift Combo'];
+
   results = computed(() => this.state.resultsFor(this.state.query()));
 
   navCol(slug: string) {

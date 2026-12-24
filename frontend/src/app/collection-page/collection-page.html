@@ -1,7 +1,11 @@
 <app-header></app-header>
 
 <div class="main">
-    <div class="header">Shop By Category</div>
+    <div class="page-hero">
+        <span class="eyebrow">Shop by Category</span>
+        <h1 class="section-title">Find Your Favorites</h1>
+        <p class="section-sub">Pick a family of flavours and explore every jar, pouch and gift pack.</p>
+    </div>
 
     <!-- Skeleton -->
     <div class="category-slider" [hidden]="!isLoading">
@@ -13,12 +17,19 @@
 
     <!-- Actual categories -->
     <div class="category-slider" [hidden]="isLoading">
-        <div class="category-item" *ngFor="let item of categories" (click)="navigateToCategory(item.route)">
-            <div class="category-box shadow-sm overflow-hidden">
-                <img [src]="item.image" alt="{{ item.name }}" class="img-fluid w-100" />
+        <a class="category-item" *ngFor="let item of categories" (click)="navigateToCategory(item.route)"
+            (keydown.enter)="navigateToCategory(item.route)" tabindex="0" role="link">
+            <div class="category-box" [style.--bg]="'url(\'' + item.image + '\')'">
+                <img loading="lazy" decoding="async" [src]="item.image" [alt]="item.name" />
             </div>
-            <div class="name pt-3">{{ item.name }}</div>
-        </div>
+            <div class="name">
+                {{ item.name }}
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+            </div>
+        </a>
     </div>
 </div>
 

@@ -1,53 +1,125 @@
 <app-header></app-header>
 
-<div class="main">
+<main class="article-page" *ngIf="blog; else missing">
 
-    <div class="header">
-        {{filterredBlog.title}}
+  <!-- ── Title block ──────────────────────────────────────────────────── -->
+  <header class="art-hero">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/blogs">Journal</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ blog.category }}</span>
+    </nav>
+
+    <h1>{{ blog.title }}</h1>
+
+    <div class="meta">
+      <span class="pill">{{ blog.category }}</span>
+      <span class="dot"></span>
+      <span><i class="bi bi-clock"></i> {{ blog.readTime }} min read</span>
+      <span class="dot"></span>
+      <span>Crumbs Editorial</span>
     </div>
+  </header>
 
-    <div class="blog-image">
-        <img class="" src={{filterredBlog.img}} />
-    </div>
+  <figure class="cover">
+    <img [src]="blog.img" [alt]="blog.title" decoding="async" fetchpriority="high" />
+  </figure>
 
-    <section>
+  <!-- ── Body ─────────────────────────────────────────────────────────── -->
+  <div class="layout">
 
-        <div class="part" *ngFor="let part of filterredBlog.parts">
-            <div class="sub-header" *ngIf="part.subHeader">
-                {{ part.subHeader }}
-            </div>
+    <aside class="toc" *ngIf="sections.length > 1" aria-label="In this story">
+      <div class="toc-title">In this story</div>
+      <ol>
+        <li *ngFor="let s of sections">
+          <a href="javascript:void(0)" [class.active]="activeId === s.id" (click)="jump(s.id)">
+            {{ s.title }}
+          </a>
+        </li>
+      </ol>
 
-            <div class="content">
-                <ng-container *ngFor="let item of part.content">
-                    
-                    <p *ngIf="!item.list" [innerHTML]="item"></p>
+      <button type="button" class="copy" (click)="copyLink()">
+        <i class="bi" [ngClass]="copied ? 'bi-check2' : 'bi-link-45deg'"></i>
+        {{ copied ? 'Link copied' : 'Copy link' }}
+      </button>
+    </aside>
 
-                    <ul *ngIf="item.list">
-                        <li *ngFor="let li of item.list" [innerHTML]="li"></li>
-                    </ul>
-                </ng-container>
-            </div>
+    <article class="prose">
 
+      <div class="intro">
+        <ng-container *ngFor="let b of intro">
+          <p *ngIf="b.kind === 'p'" [innerHTML]="b.html"></p>
+          <ul *ngIf="b.kind === 'ul'">
+            <li *ngFor="let li of b.items" [innerHTML]="li"></li>
+          </ul>
+        </ng-container>
+      </div>
+
+      <section class="part" *ngFor="let s of sections" [id]="s.id">
+        <h2>
+          <span class="badge" *ngIf="s.emoji" aria-hidden="true">{{ s.emoji }}</span>
+          <span>{{ s.title }}</span>
+        </h2>
+
+        <ng-container *ngFor="let b of s.blocks">
+          <p *ngIf="b.kind === 'p'" [innerHTML]="b.html"></p>
+          <ul *ngIf="b.kind === 'ul'">
+            <li *ngFor="let li of b.items" [innerHTML]="li"></li>
+          </ul>
+        </ng-container>
+      </section>
+
+      <!-- shop CTA -->
+      <aside class="shop-card">
+        <div>
+          <div class="shop-eyebrow">Taste what you just read about</div>
+          <div class="shop-title">Handcrafted mukhwas, delivered fresh.</div>
         </div>
+        <a class="btn-pill" routerLink="/collections">Shop now</a>
+      </aside>
 
+    </article>
+  </div>
+
+  <!-- ── Prev / Next ──────────────────────────────────────────────────── -->
+  <nav class="pager" aria-label="More stories" *ngIf="prev && next">
+    <a class="pager-link prev" [routerLink]="['/blogs', prev.route]">
+      <span class="dir">← Previous story</span>
+      <span class="name">{{ prev.title }}</span>
+    </a>
+    <a class="pager-link next" [routerLink]="['/blogs', next.route]">
+      <span class="dir">Next story →</span>
+      <span class="name">{{ next.title }}</span>
+    </a>
+  </nav>
+
+  <!-- ── Related ──────────────────────────────────────────────────────── -->
+  <section class="related">
+    <div class="section-head">
+      <span class="eyebrow">Keep reading</span>
+      <h2 class="section-title">More from the Journal</h2>
+    </div>
+    <div class="grid">
+      <app-blog-card *ngFor="let b of related" [blog]="b"></app-blog-card>
+    </div>
+  </section>
+
+</main>
+
+<ng-template #missing>
+  <main class="article-page empty">
+    <div class="empty-box">
+      <span class="eyebrow">404</span>
+      <h1>We couldn't find that story</h1>
+      <p>It may have moved or never existed. Here are a few you might enjoy instead.</p>
+      <a class="btn-pill" routerLink="/blogs">Back to the Journal</a>
+    </div>
+    <section class="related">
+      <div class="grid">
+        <app-blog-card *ngFor="let b of related" [blog]="b"></app-blog-card>
+      </div>
     </section>
-
-    <div class="header">
-        Explore More
-    </div>
-
-    <div class="cards">
-        <div class="card-data" *ngFor=" let blog of blogs" (click)="navigate(blog.route)">
-            <div class="image-container">
-                <img src={{blog.img}} />
-            </div>
-            <div class="title">
-                {{blog.title}}
-            </div>
-        </div>
-
-    </div>
-
-</div>
+  </main>
+</ng-template>
 
 <app-footer></app-footer>

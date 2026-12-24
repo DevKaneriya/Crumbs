@@ -2,13 +2,14 @@ import { Component, effect, OnInit } from '@angular/core';
 import { Cartservice, CartItem } from '../../services/cartservice';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { CardString } from '../shared/card-string/card-string';
 import { CatalogService } from '../../services/catalog.service';
 import { ProductList } from '../../models/catalog.models';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CardString],
   templateUrl: './cart.html',
   styleUrl: './cart.css'
 })
@@ -71,6 +72,18 @@ export class Cart implements OnInit {
     }).filter(item => item !== null);
 
     this.calculateTotal();
+  }
+
+  readonly freeShippingAt = 599;
+
+  get savings(): number {
+    return this.cartItems.reduce((sum, i) => sum + (i.actualsubtotal - i.subtotal), 0);
+  }
+  get remainingForFreeShipping(): number {
+    return Math.max(0, this.freeShippingAt - this.totalAmount);
+  }
+  get shipProgress(): number {
+    return Math.min(100, (this.totalAmount / this.freeShippingAt) * 100);
   }
 
   calculateTotal() {

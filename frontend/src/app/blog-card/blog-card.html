@@ -1,0 +1,26 @@
+<a class="card" [class.featured]="featured" [routerLink]="['/blogs', blog.route]" [attr.aria-label]="'Read: ' + blog.title">
+
+  <div class="media">
+    <img [src]="blog.img" [alt]="blog.title" loading="lazy" decoding="async" />
+    <span class="pill">{{ blog.category }}</span>
+  </div>
+
+  <div class="body">
+    <div class="meta">
+      <i class="bi bi-clock"></i> {{ blog.readTime }} min read
+    </div>
+
+    <h3 class="title">{{ blog.title }}</h3>
+
+    <p class="excerpt">{{ blog.excerpt }}</p>
+
+    <span class="more">
+      Read the story
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </span>
+  </div>
+
+</a>

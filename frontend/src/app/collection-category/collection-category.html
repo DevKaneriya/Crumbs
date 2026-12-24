@@ -10,15 +10,15 @@
         <div class="skeleton skeleton-head-content"></div>
     </div>
 
-    <!-- Category Header (shown once loaded) — stays in DOM, just hidden -->
+    <!-- Category Header (shown once loaded) -->
     <div *ngIf="currentCategory" [hidden]="isLoading">
         <div class="head">
-            <div class="head-header">
-                {{currentCategory.name.toUpperCase()}}
-            </div>
-            <div class="head-content">
-                {{currentCategory.content}}
-            </div>
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a routerLink="/">Home</a><span>/</span><a routerLink="/collections">Shop</a><span>/</span>{{currentCategory.name}}
+            </nav>
+            <h1 class="head-header">{{currentCategory.name}}</h1>
+            <p class="head-content">{{currentCategory.content}}</p>
+            <span class="count" *ngIf="filteredProducts.length">{{filteredProducts.length}} {{filteredProducts.length === 1 ? 'product' : 'products'}}</span>
         </div>
     </div>
 
@@ -38,6 +38,9 @@
         <div class="product-card" *ngFor="let product of filteredProducts" (click)="navigate(product.short)">
 
             <div class="image-container">
+                <span class="tag" *ngIf="!isProductOutOfStock(product) && firstInStockVariant(product) as tv">
+                    <ng-container *ngIf="+tv.original_price > +tv.discounted_price">Save {{ (1 - (+tv.discounted_price / +tv.original_price)) * 100 | number:'1.0-0' }}%</ng-container>
+                </span>
 
                 <img [src]="product.images[0]?.image_path" class="img default" loading="lazy" />
                 <img [src]="product.images[1]?.image_path" class="img hover" loading="lazy" />
@@ -48,7 +51,7 @@
                 </div>
 
                 <button class="wishlist-btn" (click)="toggleWishlist(product, $event)">
-                    <i class="fas fa-heart" [class.active]="wishlistService.isInWishlist(product.id)"></i>
+                    <i class="bi" [ngClass]="wishlistService.isInWishlist(product.id) ? 'bi-heart-fill' : 'bi-heart'" [class.active]="wishlistService.isInWishlist(product.id)"></i>
                 </button>
 
             </div>
@@ -75,7 +78,7 @@
                 (click)="addToCart(product, $event)">
                 <ng-container *ngIf="isProductOutOfStock(product)">Out of Stock</ng-container>
                 <ng-container *ngIf="!isProductOutOfStock(product) && wasJustAdded(product)">
-                    <i class="fas fa-check"></i> Added!
+                    <i class="bi bi-check2-circle"></i> Added!
                 </ng-container>
                 <ng-container *ngIf="!isProductOutOfStock(product) && !wasJustAdded(product)">
                     ADD TO CART

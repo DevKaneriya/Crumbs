@@ -3,7 +3,7 @@ import { Header } from "../header/header";
 import { Footer } from "../footer/footer";
 import { ProductTemplate } from "../product-template/product-template";
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Wishlistservice } from '../../services/wishlistservice';
 import { CatalogService } from '../../services/catalog.service';
 import { Cartservice } from '../../services/cartservice';
@@ -12,7 +12,7 @@ import { ProductList, ProductVariant, Category } from '../../models/catalog.mode
 @Component({
   selector: 'app-collection-category',
   standalone: true,
-  imports: [Header, Footer, ProductTemplate, CommonModule],
+  imports: [Header, Footer, ProductTemplate, CommonModule, RouterLink],
   templateUrl: './collection-category.html',
   styleUrl: './collection-category.css'
 })

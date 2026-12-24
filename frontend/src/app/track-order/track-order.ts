@@ -1,15 +1,10 @@
 import { Component } from '@angular/core';
-import { Header } from '../header/header';
-import { Footer } from '../footer/footer';
-import { KbPageComponent } from '../shared/kb-page';
+import { KbLayout } from '../shared/kb-layout/kb-layout';
 
 @Component({
   selector: 'app-track-order',
   standalone: true,
-  imports: [Header, Footer],
-  templateUrl: './track-order.html',
-  styleUrl: './track-order.css'
+  imports: [KbLayout],
+  template: `<app-kb-layout slug="track-order" title="Track Your Order"></app-kb-layout>`
 })
-export class TrackOrder extends KbPageComponent {
-  protected readonly slug = 'track-order';
-}
+export class TrackOrder {}

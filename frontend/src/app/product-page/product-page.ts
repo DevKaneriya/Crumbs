@@ -4,18 +4,20 @@ import { Footer } from '../footer/footer';
 import { WhyChooseUs } from '../why-choose-us/why-choose-us';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Cartservice } from '../../services/cartservice';
+import { CardString, PAINTED_CARDS } from '../shared/card-string/card-string';
 import { CatalogService } from '../../services/catalog.service';
 import { Wishlistservice } from '../../services/wishlistservice';
-import { Product, ProductVariant } from '../../models/catalog.models';
+import { KbService } from '../../services/kb.service';
+import { Category, Product, ProductList, ProductVariant } from '../../models/catalog.models';
 
 type ProductTab = 'description' | 'shipping' | 'reviews';
 
 @Component({
   selector: 'app-product-page',
   standalone: true,
-  imports: [Header, Footer, WhyChooseUs, CommonModule, FormsModule],
+  imports: [Header, Footer, WhyChooseUs, CommonModule, FormsModule, RouterLink, CardString],
   templateUrl: './product-page.html',
   styleUrl: './product-page.css'
 })
@@ -28,7 +30,10 @@ export class ProductPage implements OnInit {
   imageList: string[] = [];
   selectedImage = '';
   currentIndex = 0;
-  hovering = false;
+  failed = false;
+  related: ProductList[] = [];
+  private storeEmail = '';
+  readonly painted = PAINTED_CARDS;
   activeTab: ProductTab = 'description';
   showAskQuestion = false;
   shareCopied = false;
@@ -43,12 +48,17 @@ export class ProductPage implements OnInit {
     private route: ActivatedRoute,
     private cartService: Cartservice,
     private catalogService: CatalogService,
-    public wishlistService: Wishlistservice
+    public wishlistService: Wishlistservice,
+    private kb: KbService
   ) { }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       this.productsId = params.get('short');
+
+      this.selectedProduct = null;
+      this.failed = false;
+      this.related = [];
 
       if (this.productsId) {
         this.catalogService.getProduct(this.productsId).subscribe({
@@ -61,11 +71,40 @@ export class ProductPage implements OnInit {
             this.currentIndex = 0;
             this.quantity = 1;
             this.activeTab = 'description';
+            this.loadRelated(product);
           },
-          error: (err) => console.error('Error loading product:', err)
+          error: (err) => { console.error('Error loading product:', err); this.failed = true; }
         });
       }
     });
+
+    this.kb.getStoreInfo().subscribe({ next: info => this.storeEmail = info['email'] ?? '', error: () => undefined });
+  }
+
+  /** The most specific category: "Best Sellers" and "All Products" say little about what the product is. */
+  get mainCategory(): Category | null {
+    const cats = this.selectedProduct?.categories ?? [];
+    return cats.find(c => !['all-products', 'best-sellers'].includes(c.route)) ?? cats[0] ?? null;
+  }
+
+  private loadRelated(product: Product): void {
+    const category = this.mainCategory?.route;
+    if (!category) return;
+    this.catalogService.getProducts({ category }).subscribe({
+      next: products => {
+        if (this.selectedProduct !== product) return; // the visitor has already moved on
+        this.related = products.filter(p => p.id !== product.id && p.variants.some(v => v.in_stock)).slice(0, 4);
+      },
+      error: () => undefined
+    });
+  }
+
+  fromPrice(product: ProductList): string {
+    return (product.variants.find(v => v.in_stock) ?? product.variants[0]).discounted_price;
+  }
+
+  get total(): number {
+    return this.selectedWeight ? parseFloat(this.selectedWeight.discounted_price) * this.quantity : 0;
   }
 
   get hasDiscount(): boolean {
@@ -118,7 +157,6 @@ export class ProductPage implements OnInit {
       this.selectedWeight.weight,
       this.quantity
     );
-    alert('Product added to cart!');
   }
 
   toggleWishlist(): void {
@@ -156,7 +194,10 @@ export class ProductPage implements OnInit {
       alert('Please fill in all required fields.');
       return;
     }
-    alert('Thank you! We will get back to you shortly.');
+    // There is no question inbox on the server, so hand the question to the visitor's own email app.
+    const subject = `Question about ${this.selectedProduct?.name}`;
+    const body = `${this.askForm.message}\n\n${this.askForm.name}\n${this.askForm.email}`;
+    window.location.href = `mailto:${this.storeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     this.askForm = { name: '', email: '', message: '' };
     this.showAskQuestion = false;
   }

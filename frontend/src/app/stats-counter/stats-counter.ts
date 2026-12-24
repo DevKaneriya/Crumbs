@@ -20,10 +20,10 @@ export class StatsCounter implements AfterViewInit {
   @ViewChild('statsSection') statsSection!: ElementRef;
 
   stats: Stat[] = [
-    { icon: 'fas fa-smile-beam', value: 5000, suffix: '+', label: 'Happy Customers', current: 0 },
-    { icon: 'fas fa-box-open', value: 50, suffix: '+', label: 'Premium Products', current: 0 },
-    { icon: 'fas fa-award', value: 10, suffix: '+', label: 'Years of Trust', current: 0 },
-    { icon: 'fas fa-shipping-fast', value: 25000, suffix: '+', label: 'Orders Delivered', current: 0 }
+    { icon: 'bi bi-emoji-smile', value: 5000, suffix: '+', label: 'Happy Customers', current: 0 },
+    { icon: 'bi bi-box-seam', value: 50, suffix: '+', label: 'Premium Products', current: 0 },
+    { icon: 'bi bi-patch-check', value: 10, suffix: '+', label: 'Years of Trust', current: 0 },
+    { icon: 'bi bi-truck', value: 25000, suffix: '+', label: 'Orders Delivered', current: 0 }
   ];
 
   hasAnimated = false;

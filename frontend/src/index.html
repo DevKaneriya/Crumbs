@@ -5,35 +5,394 @@
   <meta charset="utf-8">
   <title>Crumbs</title>
   <base href="/">
+  <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-width: 769px)" imagesrcset="assets/combo-wide-960.webp 960w, assets/combo-wide-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" media="(max-width: 768px)" imagesrcset="assets/combo-960.webp 960w, assets/combo-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
 
 
-  <link rel="apple-touch-icon" sizes="180x180" href="../assets/crumbs-favicon/  apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="../assets/crumbs-favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="../assets/crumbs-favicon/favicon-16x16.png">
-  <link rel="manifest" href="/site.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/crumbs-favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/crumbs-favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/crumbs-favicon/favicon-16x16.png">
+  <link rel="manifest" href="assets/crumbs-favicon/site.webmanifest">
 
 
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
     rel="stylesheet">
 
 </head>
 
 <body>
+  <!-- ═══ Opening animation: a seed cracks into a rangoli of mukhwas, which pours into a jar; the jar is
+       shaken, pops, and the mix becomes the logo, which flies into the navbar as the screen pours away.
+       Lives here (not in Angular) so it paints before the app bundle has downloaded.
+       Full version once per browser session, short version on reloads. Add ?intro to replay. ═══ -->
+  <style>
+    #intro { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden;
+      background: radial-gradient(circle farthest-corner at 50% 50%, #5a1a22, #3a1117 55%, #22090d); }
+    #intro.leaving { background: none; pointer-events: none; }
+    #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #intro .jar, #intro .lid, #intro .intro-logo { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
+    #intro .jar { transform-origin: 50% 100%; }
+    #intro .intro-logo { transform-origin: 0 0; }
+    #intro p { position: absolute; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; color: #f6d9a8;
+      font: 500 clamp(15px, 1.5vw, 20px)/1.4 Fraunces, Georgia, serif; opacity: 0; transform: translateY(10px);
+      transition: opacity .5s ease, transform .6s cubic-bezier(.22, 1, .36, 1); }
+    #intro p.on { opacity: 1; transform: none; }
+    html.intro-on { overflow: hidden; }
+    html.intro-land app-header .logo img { visibility: hidden; }
+  </style>
+  <noscript><style>#intro { display: none }</style></noscript>
+  <div id="intro">
+    <canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>
+    <svg class="jar" viewBox="0 0 200 430" aria-hidden="true">
+      <defs>
+        <linearGradient id="ig" x2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".16" stop-color="#fff" stop-opacity=".05"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/></linearGradient>
+        <linearGradient id="il" x2="1"><stop stop-color="#dccfc2"/><stop offset=".2" stop-color="#fffaf3"/><stop offset=".75" stop-color="#fffaf3"/><stop offset="1" stop-color="#d2c3b4"/></linearGradient>
+        <linearGradient id="ic" x2="1"><stop stop-color="#0c1742"/><stop offset=".25" stop-color="#3a50a8"/><stop offset=".6" stop-color="#1b2a6b"/><stop offset="1" stop-color="#0a1236"/></linearGradient>
+      </defs>
+      <path d="M34 34V62Q34 74 22 82Q8 92 8 112V396Q8 424 36 424H164Q192 424 192 396V112Q192 92 178 82Q166 74 166 62V34Z" fill="url(#ig)" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>
+      <ellipse cx="100" cy="34" rx="66" ry="7" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+      <path d="M9 196Q100 210 191 196V322Q100 336 9 322Z" fill="url(#il)"/>
+      <path d="M9 204Q100 218 191 204M9 314Q100 328 191 314" fill="none" stroke="#f4a019" stroke-width="2.5"/>
+      <image href="assets/logo.webp" x="26" y="228" width="150" height="45"/>
+      <text x="100" y="298" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="19" font-weight="600" fill="#1b2a6b">Mukhwas</text>
+      <path d="M24 112V180M24 340V392" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <svg class="lid" viewBox="0 0 160 56" aria-hidden="true">
+      <path d="M4 12Q4 2 16 2H144Q156 2 156 12V50Q80 60 4 50Z" fill="url(#ic)"/>
+      <path d="M16 16V48M30 17V50M44 18V51M58 18V52M72 18V52M86 18V52M100 18V52M114 18V51M128 17V50M142 16V48" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>
+      <path d="M14 8H146" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <img class="intro-logo" src="assets/logo.webp" alt="Crumbs" width="600" height="179">
+    <p>Every crumb tells a story of taste</p>
+  </div>
+  <script>
+  (function () {
+    var root = document.getElementById('intro'), html = document.documentElement;
+    var dead = false;
+    function finish() { if (dead) return; dead = true; html.classList.remove('intro-on'); html.classList.remove('intro-land'); root.remove(); }
+    try {
+      var cv = root.querySelector('canvas'), cx = cv.getContext('2d'), tag = root.querySelector('p');
+      var jar = root.querySelector('.jar'), lid = root.querySelector('.lid'), mark = root.querySelector('.intro-logo');
+      var TAU = Math.PI * 2, seen = false;
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { seen = !!sessionStorage.getItem('crumbs-intro'); sessionStorage.setItem('crumbs-intro', '1'); } catch (e) {}
+      if (/[?&]intro\b/.test(location.search)) seen = false;
+      html.classList.add('intro-on');
+
+      // timeline (ms)
+      var CRACK = 620, BLOOMED = 1800, POUR = 2450, FULL = 4000, SHUT = 4180, SHAKEN = 4900, POP = 4960, FORMED = 6150, LEAVE = 7100, EXIT = 1350;
+
+      var W, H, X, Y, R, dpr, grains = [], logoBox, bg, J, home;
+      var logo = new Image(), logoState = 0; // 0 loading, 1 ready, 2 failed
+      logo.onload = function () { logoState = 1; if (W) aimAtLogo(); };
+      logo.onerror = function () { logoState = 2; };
+      logo.src = 'assets/logo.webp';
+
+      function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      function out3(p) { return 1 - Math.pow(1 - p, 3); }
+      function io(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+      function back(p) { return 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2); }
+
+      /* ── the mix: saunf, sugar-coated seeds, dhana dal, rose petal ── */
+      var S = 64;
+      function sprite(base, dark, light, kind) {
+        var c = document.createElement('canvas'); c.width = c.height = S;
+        var g = c.getContext('2d'); g.translate(S / 2, S / 2);
+        var rx = 29, ry = kind === 'round' ? 27 : kind === 'petal' ? 17 : 12;
+        var f = g.createRadialGradient(-8, -ry * .5, 1, 0, 0, rx);
+        f.addColorStop(0, light); f.addColorStop(.4, base); f.addColorStop(1, dark);
+        g.fillStyle = f; g.beginPath();
+        if (kind === 'seed') { g.moveTo(-rx, 0); g.quadraticCurveTo(-6, -ry * 1.9, rx, 0); g.quadraticCurveTo(-6, ry * 1.9, -rx, 0); }
+        else if (kind === 'petal') { g.moveTo(-rx, 0); g.bezierCurveTo(-12, -26, 22, -22, rx, -3); g.bezierCurveTo(24, 20, -8, 24, -rx, 0); }
+        else g.ellipse(0, 0, rx, ry, 0, 0, TAU);
+        g.fill();
+        if (kind === 'seed') {
+          g.strokeStyle = dark; g.lineWidth = 1.6;
+          [-.9, 0, .9].forEach(function (k) { g.beginPath(); g.moveTo(-rx + 5, 0); g.quadraticCurveTo(-4, k * ry, rx - 5, 0); g.stroke(); });
+        } else {
+          g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-9, -ry * .45, 8, ry * .18, -.15, 0, TAU); g.fill();
+        }
+        return c;
+      }
+      var SAUNF = 0, PINK = 1, YELLOW = 2, WHITE = 3, ORANGE = 4, GREEN = 5, DHANA = 6, ROSE = 7;
+      var kinds = [
+        sprite('#9dbb45', '#5d7a22', '#d8e890', 'seed'), sprite('#f0458c', '#a81858', '#ffa3c8', 'candy'),
+        sprite('#ffc62e', '#cf8505', '#fff0a8', 'candy'), sprite('#fff1dc', '#d9b98f', '#ffffff', 'candy'),
+        sprite('#f7861c', '#b84d06', '#ffc98a', 'candy'), sprite('#32b57d', '#12704a', '#a4efcc', 'candy'),
+        sprite('#d9a548', '#8f5f18', '#ffe3a0', 'round'), sprite('#c81e4a', '#720c28', '#ff7f9c', 'petal')
+      ];
+
+      /* ── all grains go to the GPU as one draw call (falls back to fewer grains in 2D) ── */
+      var glcv = root.querySelectorAll('canvas')[1], gl = null, buf, count = 0;
+      if (!calm) try { gl = glcv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (e) {}
+      if (gl) (function () {
+        function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+        var pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec4 a;attribute vec2 b;uniform vec2 u;varying vec4 v;void main(){' +
+          'gl_Position=vec4(a.x/u.x*2.-1.,1.-a.y/u.y*2.,0.,1.);gl_PointSize=a.w;v=vec4(cos(a.z),sin(a.z),b);}'));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec4 v;void main(){' +
+          'vec2 p=gl_PointCoord-.5;p=vec2(p.x*v.x+p.y*v.y,p.y*v.x-p.x*v.y);if(max(abs(p.x),abs(p.y))>.48)discard;' +
+          'gl_FragColor=texture2D(t,vec2((p.x+.5+v.z)/8.,p.y+.5))*v.w;}'));
+        gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return; }
+        gl.useProgram(pr);
+        var atlas = document.createElement('canvas'); atlas.width = S * 8; atlas.height = S;
+        kinds.forEach(function (k, i) { atlas.getContext('2d').drawImage(k, i * S, 0); });
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        var la = gl.getAttribLocation(pr, 'a'), lb = gl.getAttribLocation(pr, 'b');
+        gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(lb); gl.vertexAttribPointer(lb, 2, gl.FLOAT, false, 24, 16);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uRes = gl.getUniformLocation(pr, 'u');
+      })();
+      function grain(kind, x, y, a, len, alpha) {
+        if (!gl) { cx.globalAlpha = alpha; put(kinds[kind], x, y, a, len); return; }
+        var o = count++ * 6; buf[o] = x; buf[o + 1] = y; buf[o + 2] = a % TAU; buf[o + 3] = len * dpr; buf[o + 4] = kind; buf[o + 5] = alpha;
+      }
+      function flush() {
+        if (!gl) return;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        if (count) { gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, count * 6), gl.STREAM_DRAW); gl.drawArrays(gl.POINTS, 0, count); }
+        count = 0;
+      }
+
+      /* ── rangoli: every point is one grain ── */
+      function buildRangoli() {
+        grains = [];
+        var step = Math.max(7, R * .029) * (gl ? 1 : 1.5), len = step * 1.3;
+        function add(layer, r, a, turn, kind, k) {
+          grains.push({ layer: layer, r: r, a: a, turn: turn, kind: kind, len: len * (k || 1) * (.9 + Math.random() * .2),
+            rnd: Math.random(), rnd2: Math.random(), lx: 0, ly: 0, la: 0, ex: 0 });
+        }
+        function ring(layer, r, kind, k, gap) {
+          var n = Math.round(TAU * r / (step * (gap || 1.25)));
+          for (var i = 0; i < n; i++) add(layer, r, i / n * TAU, Math.PI / 2, kind, k);
+        }
+        function petals(layer, n, r0, r1, wide, shells, shift) {
+          for (var i = 0; i < n; i++) {
+            var a0 = (i + (shift || 0)) / n * TAU;
+            shells.forEach(function (sh) {
+              var mid = r0 + (r1 - r0) * .45, half = (r1 - r0) * sh[0];
+              var m = Math.max(3, Math.round(half * 2.1 / step));
+              for (var side = -1; side <= 1; side += 2) for (var j = 0; j <= m; j++) {
+                if (side > 0 && (j === 0 || j === m)) continue;
+                var s = j / m, px = mid + (s - .45) * half, py = side * wide * sh[0] * Math.sin(Math.PI * Math.pow(s, .8));
+                var dx = half / m, dy = side * wide * sh[0] * Math.cos(Math.PI * Math.pow(s, .8)) * Math.PI / m;
+                var th = Math.atan2(py, px);
+                add(layer, Math.hypot(px, py), a0 + th, Math.atan2(dy, dx) - th, sh[1], sh[2]);
+              }
+            });
+          }
+        }
+        // heart
+        for (var i = 0, n = 46; i < n; i++) add(0, R * .095 * Math.sqrt(i / n), i * 2.39996, i, i < 12 ? ORANGE : YELLOW);
+        ring(0, R * .125, WHITE, .8);
+        petals(0, 8, R * .15, R * .42, R * .072, [[1, PINK], [.62, WHITE, .85], [.25, YELLOW, .8]]);
+        ring(1, R * .455, DHANA, .8, 1.1);
+        petals(1, 16, R * .48, R * .72, R * .06, [[1, ORANGE], [.55, YELLOW, .85]], .5);
+        ring(2, R * .75, WHITE, .85, 1.2);
+        petals(2, 24, R * .775, R * .98, R * .062, [[1, GREEN], [.6, YELLOW, .85], [.25, PINK, .8]]);
+        for (i = 0; i < 24; i++) { add(2, R * 1.045, (i + .5) / 24 * TAU, 0, ROSE, 1.7); add(2, R * 1.03, i / 24 * TAU, 0, WHITE, .8); }
+        aimAtLogo();
+      }
+
+      function aimAtLogo() {
+        var lw = Math.min(W * .8, 660), lh = lw * 179 / 600;
+        logoBox = { x: X - lw / 2, y: Y - lh / 2, w: lw, h: lh };
+        var N = grains.length, pts = [];
+        if (logoState === 1) {
+          var c = document.createElement('canvas'); c.width = 600; c.height = 179;
+          var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(logo, 0, 0, 600, 179);
+          var d = g.getImageData(0, 0, 600, 179).data;
+          for (var y = 0; y < 179; y += 2) for (var x = 0; x < 600; x += 2) if (d[(y * 600 + x) * 4 + 3] > 140) pts.push(x, y);
+        }
+        var m = pts.length / 2, k = lw / 600;
+        var len = Math.sqrt(1.7 * m * 4 * k * k / (N * .36));
+        // even coverage: stride through the pixels, then shuffle who goes where
+        var order = grains.map(function (_, i) { return i; }).sort(function () { return Math.random() - .5; });
+        order.forEach(function (gi, i) {
+          var p = grains[gi];
+          if (!m) { p.lx = Math.cos(p.a) * p.r; p.ly = Math.sin(p.a) * p.r; p.la = p.a + p.turn; p.ll = p.len; }
+          else {
+            var q = Math.floor((i + Math.random()) / N * m) * 2;
+            p.lx = (pts[q] - 299) * k; p.ly = (pts[q + 1] - 89) * k; p.la = Math.random() * TAU; p.ll = len;
+          }
+        });
+        // where each grain rides on the closing wave, and where it settles in the jar (bottom fills first)
+        grains.slice().sort(function (a, b) { return a.lx - b.lx; }).forEach(function (p, i) { p.ex = -20 + i / N * (W + 40); });
+        var fillLen = Math.sqrt(1.9 * J.w * J.h * .62 / N / .36);
+        order.forEach(function (gi, i) {
+          var p = grains[gi], v = i / N; p.rank = v;
+          var sy = 414 - v * 318 + (Math.random() - .5) * 12, pinch = sy > 392 ? (sy - 392) * .7 : sy < 108 ? (108 - sy) * .6 : 0;
+          p.jx = (17 + pinch + Math.random() * (166 - pinch * 2) - 100) / 200 * J.w; p.jy = (Math.min(sy, 415) - 430) / 430 * J.h; p.jl = fillLen;
+        });
+      }
+
+      function size() {
+        W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+        cv.width = W * dpr; cv.height = H * dpr; X = W / 2; Y = H / 2;
+        R = Math.min(W, H) * .43;
+        var jh = Math.min(H * .66, W * 1.05, 520), jw = jh * 200 / 430;
+        J = { w: jw, h: jh, base: Y + jh * .53, mouth: Y + jh * .53 - jh * 396 / 430 }; // base = where the jar stands
+        jar.style.width = jw + 'px'; jar.style.height = jh + 'px'; lid.style.width = jw * .78 + 'px'; lid.style.height = jw * .78 * .35 + 'px';
+        bg = cx.createRadialGradient(X, Y, 0, X, Y, Math.hypot(W, H) / 2);
+        bg.addColorStop(0, '#5a1a22'); bg.addColorStop(.55, '#3a1117'); bg.addColorStop(1, '#22090d');
+        tag.style.top = Y + Math.min(W * .8, 660) * .149 + 22 + 'px';
+        buildRangoli();
+        if (gl) { glcv.width = cv.width; glcv.height = cv.height; gl.viewport(0, 0, glcv.width, glcv.height);
+          gl.uniform2f(gl.uRes, W, H); buf = new Float32Array(grains.length * 6); }
+      }
+
+      function put(img, x, y, a, len) {
+        var s = len / S * dpr, c = Math.cos(a) * s, n = Math.sin(a) * s;
+        cx.setTransform(c, n, -n, c, x * dpr, y * dpr); cx.drawImage(img, -S / 2, -S / 2);
+      }
+      function flat() { cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      function pose(el, x, y, a, k, alpha) {
+        el.style.visibility = alpha > 0 ? 'visible' : 'hidden';
+        if (alpha > 0) { el.style.opacity = alpha; el.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'rad) scale(' + k + ')'; }
+      }
+      // closing wave: height of a layer's upper edge at x, falling at a different pace across the screen
+      function wave(x, ex, lag) {
+        var u = x / W, d = .13 + .12 * Math.sin(u * 5.2 + .6) + .035 * Math.sin(u * 15 + 2) + lag, k = clamp((ex - d) / .62);
+        return -90 + (H + 190) * k * k * (1.6 - .6 * k) + Math.sin(u * 9 + ex * 9) * 16 * Math.sin(k * Math.PI);
+      }
+
+      /* t = story clock, spin = free-running clock, ex = 0..1 closing progress */
+      function draw(t, spin, ex) {
+        flat(); cx.globalAlpha = 1; cx.clearRect(0, 0, W, H);
+
+        if (ex > 0) [['#f4a019', .13], ['#d42a5b', .07], [bg, 0]].forEach(function (l) {
+          cx.fillStyle = l[0]; cx.beginPath(); cx.moveTo(0, H + 5);
+          for (var x = 0; x <= W + 12; x += 12) cx.lineTo(x, wave(x, ex, l[1]));
+          cx.lineTo(W + 12, H + 5); cx.fill();
+        });
+
+        // one saunf seed falls, bounces, cracks
+        if (t < CRACK + 90) {
+          var fall = clamp(t / 400), hop = clamp((t - 400) / (CRACK - 400));
+          var sy = fall < 1 ? -60 + (Y + 60) * fall * fall : Y - Math.sin(hop * Math.PI) * H * .055;
+          cx.globalAlpha = 1 - clamp((t - CRACK) / 90);
+          put(kinds[SAUNF], X, sy, .5 + fall * 5.2 + hop * 1.6, 56 * (1 + clamp((t - CRACK) / 90)));
+        }
+        [[CRACK, Y], [POP, J.mouth]].forEach(function (hit) {
+          var q = (t - hit[0]) / 700; if (q <= 0 || q >= 1) return;
+          flat(); cx.globalAlpha = (1 - q) * .8; cx.strokeStyle = '#ffd98a'; cx.lineWidth = 5 * (1 - q) + .5;
+          cx.beginPath(); cx.arc(X, hit[1], out3(q) * R * 1.35, 0, TAU); cx.stroke();
+        });
+
+        // jar: rises, fills, is shut, shaken, pops, sinks away
+        var rise = clamp((t - POUR + 250) / 650), sh = clamp((t - SHUT) / (SHAKEN - SHUT)), power = Math.sin(sh * Math.PI);
+        var gone = clamp((t - POP - 160) / 480), tilt = Math.sin(sh * Math.PI * 7) * .15 * power;
+        var jy = (1 - (rise ? back(rise) : 0)) * H * .95 - Math.abs(Math.sin(sh * Math.PI * 3.5)) * H * .035 * power + gone * gone * H * .25;
+        var seat = clamp((t - FULL) / (SHUT - FULL)), fly = clamp((t - POP) / 620), press = seat === 1 && sh < .12 ? Math.sin(sh / .12 * Math.PI) * .02 : 0;
+        pose(jar, X - J.w / 2, J.base - J.h + jy, tilt, 1 - press, rise ? 1 - gone : 0);
+        // the lid pivots with the jar, around the jar's base
+        var up = J.h * 418 / 430, lh = J.w * .78 * .35;
+        var lx = X + Math.sin(tilt) * up + fly * W * .1, ly = J.base + jy - Math.cos(tilt) * up;
+        ly += seat < 1 ? -(1 - seat * seat) * H * .9 : 0; ly -= fly * (1.25 - .25 * fly) * H * 1.2;
+        pose(lid, lx - J.w * .39, ly - lh / 2, tilt + fly * 8, 1, t > FULL && fly < 1 ? 1 : 0);
+
+        var solid = logoState === 1 ? clamp((t - (FORMED - 120)) / 380) : 0;
+        if (t > CRACK) {
+          var opened = (t - CRACK) / (BLOOMED - CRACK), pour = (t - POUR) / (FULL - POUR), blast = (t - POP) / (FORMED - POP);
+          var hover = J.mouth - H * .07, cs = Math.cos(tilt), sn = Math.sin(tilt);
+          for (var j = 0; j < grains.length; j++) {
+            var p = grains[j], gx, gy, ga, gl_, alpha = 1 - solid;
+            if (ex > 0) { // tumbling along the crest of the closing wave
+              alpha = 1; gx = p.ex + Math.sin(spin * .004 + p.rnd * 9) * 14;
+              gy = wave(p.ex, ex, .13) + 14 - p.rnd * p.rnd * 95 * (1 + ex); ga = p.rnd * 6 + spin * .006 * (p.rnd2 - .5) * 2; gl_ = p.len * (1.2 + p.rnd2 * 1.3);
+              if (gy > H + 20) continue;
+            } else {
+              if (alpha <= 0) continue;
+              if (pour < 1) {
+                var b = clamp((opened - p.r / R * .38 - p.rnd * .06) / .56); if (b <= 0) continue;
+                var an = p.a + (p.layer % 2 ? -1 : 1) * spin * .00022 * (1.4 - p.layer * .25) - (1 - out3(b)) * 1.9;
+                var rr = p.r * back(b) * (1 + .018 * Math.sin(spin * .004 - p.r / R * 5));
+                var m = clamp((pour - p.rank * .5) / .5), tip = io(clamp(pour / .3)), c = io(clamp(m / .68)), f = clamp((m - .68) / .32);
+                an += tip * tip * .8 + c * 5 + Math.max(0, pour) * 1.6;           // spins up...
+                gx = X + Math.cos(an) * rr * (1 - c); gy = Y + (hover - Y) * Math.max(c, tip * .55) + Math.sin(an) * rr * (1 - c) * (1 - tip * .62); // ...tips over into a whirlpool...
+                ga = an + p.turn + (1 - b) * 5; gl_ = p.len * (.35 + .65 * b); gl_ += (p.jl - gl_) * c;
+                if (f > 0) { gx += (X + p.jx - gx) * Math.pow(f, 1.6); gy += (J.base + jy + p.jy - gy) * f * f; ga += f * 3; } // ...and drains into the jar
+              } else {
+                var jig = power * 5, ax = p.jx + Math.sin(spin * .045 + p.rnd * 60) * jig, ay = p.jy + Math.cos(spin * .05 + p.rnd2 * 60) * jig;
+                gx = X + ax * cs - ay * sn; gy = J.base + jy + ax * sn + ay * cs; ga = p.rnd * TAU + tilt; gl_ = p.jl;
+                var e = out3(clamp((blast - (1 - p.rank) * .3) / .7)); e = e * .55 + io(clamp((blast - (1 - p.rank) * .3) / .7)) * .45;
+                if (e > 0) {
+                  var qx = X + (p.rnd - .5) * Math.min(W * 1.1, H * 1.7), qy = J.mouth - H * (.05 + p.rnd2 * .75), n = 1 - e;
+                  gx = n * n * gx + 2 * n * e * qx + e * e * (X + p.lx); gy = n * n * gy + 2 * n * e * qy + e * e * (Y + p.ly);
+                  ga += (p.la + 9 - ga) * e; gl_ = gl_ * n + p.ll * e; gl_ *= 1 + Math.sin(e * Math.PI) * (.4 + p.rnd * 1.1);
+                }
+              }
+            }
+            grain(p.kind, gx, gy, ga, gl_, alpha);
+          }
+        }
+        flush();
+
+        // the finished logo, then its flight into the navbar
+        var k = logoBox.w / 600 * (1 + .04 * Math.sin(clamp((t - FORMED) / 450) * Math.PI)), mx = X - 300 * k, my = Y - 89.5 * k, ma = solid;
+        if (ex > 0) {
+          var go = io(clamp((ex - .06) / .72));
+          if (home) { mx += (home.x - mx) * go; my += (home.y - my) * go - Math.sin(go * Math.PI) * H * .04; k += (home.w / 600 - k) * go; }
+          else { my -= go * H * .2; ma *= 1 - go; }
+        }
+        pose(mark, mx, my, 0, k, ma);
+      }
+
+      var born = performance.now(), last = born, clock = calm || seen ? LEAVE - 500 : 0, spin = 0, leaving = 0;
+      function appReady() { return !!document.querySelector('app-root router-outlet + *') || performance.now() - born > 14000; }
+
+      function land() { // find the navbar logo that is actually on screen
+        [].some.call(document.querySelectorAll('app-header .logo img'), function (el) {
+          var b = el.getBoundingClientRect(); if (b.width < 20 || b.bottom < 0 || b.top > H) return false;
+          home = { x: b.left, y: b.top + (b.height - b.width * 179 / 600) / 2, w: b.width }; if (!calm) html.classList.add('intro-land'); return true;
+        });
+      }
+
+      function frame(now) {
+        if (dead) return;
+        try {
+          var dt = Math.min(now - last, 34); last = now; spin += dt; // clamp: a busy main thread slows the story, never skips it
+          if (!leaving) {
+            var next = clock + dt;
+            if (next > POUR - 300 && logoState === 0) next = Math.min(next, Math.max(clock, POUR - 300)); // rangoli keeps turning until the logo is in
+            clock = Math.min(next, LEAVE);
+            tag.classList.toggle('on', clock > FORMED - 50);
+            if (clock >= LEAVE && appReady() && logoState) {
+              leaving = 1; html.classList.remove('intro-on'); land(); tag.classList.remove('on'); if (!calm) root.classList.add('leaving');
+              if (calm) { root.style.transition = 'opacity .4s'; root.style.opacity = 0; setTimeout(finish, 420); }
+            }
+          } else if (!calm) { leaving += dt; if (leaving > EXIT) return finish(); }
+          draw(clock, spin, calm ? 0 : leaving ? leaving / EXIT : 0);
+          requestAnimationFrame(frame);
+        } catch (e) { finish(); }
+      }
+      size(); addEventListener('resize', function () { if (!dead) size(); });
+      requestAnimationFrame(frame);
+      var shown = 0, net = setInterval(function () { // safety net: never trap a visitor behind the intro (only counts while the tab is visible)
+        if (dead) clearInterval(net); else if (!document.hidden && ++shown > 25) { clearInterval(net); finish(); }
+      }, 1000);
+    } catch (e) { finish(); }
+  })();
+  </script>
   <app-root></app-root>
   <!-- Razorpay Checkout SDK (loaded globally so checkout.ts can use window.Razorpay) -->
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </body>
 
 </html>

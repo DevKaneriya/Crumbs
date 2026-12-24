@@ -1,54 +1,51 @@
-<div class="header-main" [ngClass]="{'no-scroll': isMenuOpen}">
+<div class="header-main">
   <div class="offer" #offerBar>
-    Our Biggest Deal! Get extra FLAT 25% off 1599+ (GET25), FLAT 15% off 999+ (GET15), FLAT 10% off 599+ (GET10), Free
+    <span class="offer-lead">Our Biggest Deal! Get extra&nbsp;</span>FLAT 25% off 1599+ (GET25), FLAT 15% off 999+ (GET15), FLAT 10% off 599+ (GET10), Free
     shipping 599+
   </div>
   <!-- The shell keeps the header's space in the page so content doesn't jump when the bar pins. -->
   <div class="nav-shell">
-  <nav class="navbar" [class.stuck]="isStuck" [style.--nav-progress]="progress" *ngIf="!isMenuOpen" aria-label="Main">
+  <nav class="navbar" [class.stuck]="isStuck" [style.--nav-progress]="progress" aria-label="Main">
 
-    <div class="menu-toggle" (click)="toggleMenu()">
-      <div class="bar" [class.change]="isMenuOpen"></div>
-      <div class="bar" [class.change]="isMenuOpen"></div>
-      <div class="bar" [class.change]="isMenuOpen"></div>
-    </div>
+    <button type="button" class="menu-toggle" #menuToggle (click)="openMenu()" aria-label="Open menu" aria-controls="mobile-menu" [attr.aria-expanded]="isMenuOpen">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
 
     <a routerLink="/" class="logo">
-      <img src="assets/logo.png" alt="">
+      <img src="assets/logo.webp" alt="Crumbs home">
     </a>
 
     <div class="nav-icons">
 
       <div class="tooltip-container" data-tooltip="Search">
-        <i class="fas fa-search" (click)="openSearch()"></i>
+        <button type="button" class="ic-btn" aria-label="Search" (click)="openSearch()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       </div>
 
-      <div class="tooltip-container" data-tooltip="My Account" id="hide">
-        <i class="fas fa-user" (click)="navigate('/account')"></i>
+      <div class="tooltip-container wide-only" data-tooltip="My Account">
+        <button type="button" class="ic-btn" aria-label="My account" (click)="navigate('/account')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
       </div>
 
-      <div class="tooltip-container" data-tooltip="Wishlist" id="hide">
-        <i class="fas fa-heart" (click)="navigate('/wishlist')">
+      <div class="tooltip-container wide-only" data-tooltip="Wishlist">
+        <button type="button" class="ic-btn" aria-label="Wishlist" (click)="navigate('/wishlist')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span class="badge" *ngIf="wishlistService.wishlistCount() > 0">{{wishlistService.wishlistCount()}}</span>
-        </i>
+        </button>
       </div>
 
       <div class="tooltip-container" data-tooltip="Cart">
-        <i class="fas fa-shopping-bag" (click)="toggleCart()">
+        <button type="button" class="ic-btn" aria-label="Cart" (click)="toggleCart()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span class="badge" *ngIf="cartService.cartCount() > 0">{{cartService.cartCount()}}</span>
-        </i>
+        </button>
       </div>
 
     </div>
   </nav>
   </div>
-  <!-- <div class="cart-overlay" *ngIf="isMenuOpen" (click)="toggleMenu()"></div> -->
 </div>
 
 <div class="cart-sidebar" [class.active]="cartService.isCartOpen()">
   <div class="cart-header">
     <h3>Your Cart</h3>
-    <button class="close-btn" (click)="closeCart()">✕</button>
+    <button class="close-btn" (click)="closeCart()" aria-label="Close cart">✕</button>
   </div>
   <div class="app-cart">
     <app-cart></app-cart>
@@ -57,63 +54,41 @@
 
 <div class="cart-overlay" *ngIf="cartService.isCartOpen()" (click)="closeCart()"></div>
 
-<div class="mobile-menu" [class.active]="isMenuOpen">
+<div class="menu-overlay" [class.active]="isMenuOpen" (click)="closeMenu()"></div>
 
-  <div class="mobile-navbar">
-    <div class="menu-toggle" (click)="toggleMenu()">
-      <div class="bar" [class.change]="isMenuOpen"></div>
-      <div class="bar" [class.change]="isMenuOpen"></div>
-      <div class="bar" [class.change]="isMenuOpen"></div>
-    </div>
+<div class="mobile-menu" id="mobile-menu" #menu [class.active]="isMenuOpen" role="dialog" aria-modal="true" aria-label="Menu" (keydown)="keepFocus($event)">
 
-    <a routerLink="/" class="logo">
-      <img src="assets/logo.png" alt="">
-    </a>
-
-    <div class="nav-icons">
-
-      <i class="fas fa-search" (click)="openSearch()"></i>
-
-      <i class="fas fa-shopping-bag" (click)="toggleCart()"></i>
-
-      <!-- <div class="cart-sidebar" [class.active]="isCartOpen">
-          <div class="cart-header">
-            <h3>Your Cart</h3>
-            <button class="close-btn" (click)="closeCart()">✕</button>
-          </div>
-          <div class="cart-content">
-            <p>No items yet!</p>
-          </div>
-        </div>
-
-        <div class="cart-overlay" *ngIf="isCartOpen" (click)="closeCart()"></div> -->
-
-    </div>
-
+  <div class="menu-head">
+    <a routerLink="/" class="menu-logo" (click)="closeMenu()"><img src="assets/logo.webp" alt="Crumbs home"></a>
+    <button type="button" class="menu-close" (click)="closeMenu()" aria-label="Close menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 
-  <div class="nav-links">
+  <div class="menu-body">
+    <button type="button" class="menu-search" (click)="openSearch()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search mukhwas, supari, gifts…</span></button>
 
-    <a routerLink="/">Home</a>
-    <a routerLink="/shop">Shop</a>
-    <a routerLink="/about">About</a>
-    <a routerLink="/contact">Contact</a>
-
-    <div class="bottom">
-
-      <div class="wrap" (click)="navigate('/account')">
-        <i class="fas fa-user"></i>
-        <span id="diff">My Account</span>
-      </div>
-
-      <div class="wrap" (click)="navigate('/wishlist')">
-        <i class="fas fa-heart"></i>
-        <span id="diff">Wishlist</span>
-      </div>
-
+    <div class="menu-label">Shop by category</div>
+    <div class="menu-string">
+      <app-card-string [routes]="menuCards" (picked)="closeMenu()"></app-card-string>
     </div>
 
+    <nav class="menu-links" aria-label="Menu">
+      <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+      <a routerLink="/collections" routerLinkActive="on" (click)="closeMenu()">Shop</a>
+      <a routerLink="/blogs" routerLinkActive="on" (click)="closeMenu()">Journal</a>
+      <a routerLink="/contact" routerLinkActive="on" (click)="closeMenu()">Contact</a>
+    </nav>
+
+    <div class="menu-tiles">
+      <a routerLink="/account" (click)="closeMenu()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>{{ (auth.currentUser$ | async) ? 'My account' : 'Log in' }}</span></a>
+      <a routerLink="/wishlist" (click)="closeMenu()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.500 2-1.5-1.5-2.74-2-4.500-2A5.5 5.5 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7Z"/></svg><span>Wishlist</span>
+        <b *ngIf="wishlistService.wishlistCount() > 0">{{ wishlistService.wishlistCount() }}</b></a>
+      <a routerLink="/track-order" (click)="closeMenu()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/></svg><span>Track order</span></a>
+      <a routerLink="/customized-order" (click)="closeMenu()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8S10.500 3 8 3a2.500 2.500 0 0 0 0 5zM12 8s1.500-5 4-5a2.500 2.500 0 0 1 0 5z"/></svg><span>Custom gifts</span></a>
+    </div>
   </div>
+
+  <button type="button" class="menu-cart" (click)="toggleCart()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>View cart</span>
+    <b *ngIf="cartService.cartCount() > 0">{{ cartService.cartCount() }}</b></button>
 
 </div>
 

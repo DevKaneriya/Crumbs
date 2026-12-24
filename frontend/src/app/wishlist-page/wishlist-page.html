@@ -2,19 +2,20 @@
 
 <div class="main">
 
-    <div class="empty" *ngIf="wishlist.length === 0 && !isLoading">
-        <div class="text">
-            Your wishlist is empty!
-            <a class="shop-now" (click)="navigateTo()">
-                SHOP NOW
-            </a>
-        </div>
+    <div class="head" *ngIf="wishlist.length !== 0 || isLoading">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a routerLink="/">Home</a><span>/</span>Wishlist
+        </nav>
+        <h1 class="head-header">My Wishlist</h1>
+        <p class="head-content">The flavours you love, saved for later.</p>
+        <span class="count" *ngIf="!isLoading && filteredProducts.length">{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'item' : 'items' }} saved</span>
     </div>
 
-    <div class="empty" *ngIf="wishlist.length !== 0 || isLoading">
-        <div class="header">
-           My Wishlist
-        </div>
+    <div class="empty-state" *ngIf="wishlist.length === 0 && !isLoading">
+        <app-card-string [routes]="['best-sellers', 'sugar-free', 'tiny-miny']"></app-card-string>
+        <h2>Your wishlist is empty</h2>
+        <p>Tap the heart on any product to save it here and come back to it anytime.</p>
+        <a class="shop-now" (click)="navigateTo()">Start shopping</a>
     </div>
 
     <!-- Skeleton loader grid -->
@@ -29,38 +30,32 @@
 
     <div class="products" *ngIf="!isLoading && wishlist.length !== 0">
 
-        <div class="product-card" *ngFor=" let product of filteredProducts" (click)="navigate(product.short)">
+        <div class="product-card" *ngFor="let product of filteredProducts" (click)="navigate(product.short)">
 
             <div class="image-container">
+                <img [src]="product.images[0]?.image_path" class="img default" loading="lazy" [alt]="product.name" />
+                <img [src]="product.images[1]?.image_path" class="img hover" loading="lazy" alt="" />
 
-                <img [src]="product.images[0]?.image_path" class="img default" loading="lazy" />
-                <img [src]="product.images[1]?.image_path" class="img hover" loading="lazy" />
-
-                <button class="wishlist-btn" (click)="toggleWishlist(product, $event)">
-                    <i class="fas fa-heart" [class.active]="wishlistService.isInWishlist(product.id)"></i>
+                <button class="wishlist-btn" (click)="toggleWishlist(product, $event)" aria-label="Remove from wishlist">
+                    <i class="bi bi-heart-fill active"></i>
                 </button>
+            </div>
 
-            </div>
-            <div class="name">
-                {{product.name}}
-            </div>
+            <div class="name">{{ product.name }}</div>
+
             <div class="price">
-                <div class="discount">
-                    From Rs. {{product.variants[0].discounted_price | number:'1.2-2'}}
-                </div>
-                <div class="original">
-                    Rs. {{product.variants[0].original_price | number:'1.2-2'}}
+                <div class="discount">From Rs. {{ product.variants[0].discounted_price | number:'1.2-2' }}</div>
+                <div class="original" *ngIf="+product.variants[0].original_price > +product.variants[0].discounted_price">
+                    Rs. {{ product.variants[0].original_price | number:'1.2-2' }}
                 </div>
             </div>
-            <button class="cart-button">
-                ADD TO CART
-            </button>
+
+            <button class="cart-button">View product</button>
 
         </div>
 
     </div>
 
 </div>
-
 
 <app-footer></app-footer>

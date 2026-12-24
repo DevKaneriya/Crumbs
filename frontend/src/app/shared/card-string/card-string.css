@@ -1,0 +1,22 @@
+:host { --card: 78px; --sag: 16px; position: relative; display: flex; padding: 12px 0 14px; }
+.string {
+  position: absolute; left: 0; top: 12px; width: 100%; height: var(--sag); overflow: visible; pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) 0 -8px / 100% calc(100% + 16px); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) 0 -8px / 100% calc(100% + 16px); mask-clip: no-clip; -webkit-mask-clip: no-clip;
+}
+.string path { fill: none; vector-effect: non-scaling-stroke; }
+.rope { stroke: #8a5a2f; stroke-width: 3.4; }
+.twist { stroke: #d9ae74; stroke-width: 2; stroke-dasharray: 4 3; }
+
+a { flex: 1; display: flex; justify-content: center; padding-top: calc(var(--drop) * var(--sag)); }
+.hang { position: relative; display: block; width: var(--card); padding-top: 5px; transform-origin: 50% 0; }
+.peg { position: absolute; z-index: 1; left: 50%; top: -9px; width: 10px; height: 25px; margin-left: -5px; fill: #dcae76; stroke: #8f6130; stroke-width: .9; filter: drop-shadow(0 1px 2px rgba(43, 27, 23, .35)); }
+.wire { fill: none; stroke: #7d7a77; stroke-width: 1.3; }
+img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 10px 16px -10px rgba(80, 35, 20, .6), 0 1px 2px rgba(43, 27, 23, .3); transform-origin: 50% 0; transition: transform .3s var(--ease); }
+a:hover img { transform: scale(1.07); }
+a:hover .peg { fill: var(--orange); }
+a:focus-visible { outline: none; }
+a:focus-visible img { outline: 3px solid var(--maroon); outline-offset: 2px; }
+@keyframes sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hang { animation: sway 5s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
+}

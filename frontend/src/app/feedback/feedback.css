@@ -1,79 +1,127 @@
 .heading {
-    padding: 80px 80px 50px;
-    background-color: var(--background-color);
-}
-
-.header {
-    font-size: var(--header);
-    font-weight: var(--header-weight);
-    font-family: var(--head-font);
-    color: var(--head-color);
-    text-align: center;
+    padding: 90px 40px 0;
+    background-color: var(--surface-warm);
+    margin-bottom: 0;
 }
 
 .slickSlider {
-    padding: 0 40px 60px;
-    background-color: var(--background-color);
+    /* full-bleed: cards run to the screen edges, outside the page padding */
+    padding: 44px 0 90px;
+    background-color: var(--surface-warm);
+    overflow: hidden;
 }
 
+/* first card lines up with the page's content column; the rest bleed off the right edge
+   and slide out past the left screen edge */
+:host ::ng-deep .slick-list {
+    padding-left: max(28px, calc((100vw - 1200px) / 2)) !important;
+    overflow: visible;
+    clip-path: inset(-40px 0 -40px 0);
+}
+
+/* equal-height cards, aligned on the same top line */
+:host ::ng-deep .slick-track { display: flex !important; align-items: stretch; }
+:host ::ng-deep .slick-slide { height: auto; float: none; }
+:host ::ng-deep .slick-slide > div { height: 100%; }
+:host ::ng-deep .card_carousel { height: 100%; }
+
 .cards {
-    margin: 0px 25px;
+    margin: 0 12px;
+    padding: 6px 0 26px;
+    box-sizing: border-box;
 }
 
 .feedback {
+    position: relative;
+    margin: 0;
     width: 400px;
-    height: max-content;
-    min-height: 270px;
+    height: 100%;
+    box-sizing: border-box;
+    min-height: 300px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    align-items: center;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 34px 32px 30px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    text-align: left;
+    white-space: normal;
+}
+
+.quote-mark {
+    position: absolute;
+    top: 6px;
+    right: 24px;
+    font-family: var(--serif);
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 700;
+    color: rgba(244, 160, 25, 0.22);
+    pointer-events: none;
 }
 
 .ratings {
-    width: 100%;
     display: flex;
-    justify-content: center;
     gap: 3px;
+    color: var(--orange);
+    font-size: 19px;
+    letter-spacing: 1px;
 }
 
-.ratings span {
-    font-size: 20px;
-}
+.ratings .off { color: rgba(107, 43, 43, 0.18); }
 
 .feedback-header {
-    font-size: var(--sub-header);
-    font-weight: var(--sub-header-weight);
+    font-family: var(--head-font);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .feedback-content {
-    font-size: var(--content);
-    font-weight: var(--content-weight);
-    text-align: center;
+    margin: 0;
+    flex: 1;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+}
+
+.author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 18px;
+    width: 100%;
+    border-top: 1px solid var(--line);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--orange-deep));
+    color: #1d120f;
+    font-family: var(--head-font);
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .feedback-name {
-    font-size: var(--content);
-    font-weight: var(--content-weight);
-    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
 }
 
-
-
 @media screen and (max-width: 768px) {
-
-    .heading {
-        padding: 40px 25px 20px;
-    }
-
-    .slickSlider {
-        padding: 0px 25px 40px ;
-    }
-
-    .feedback {
-        width: 280px;
-        height: max-content;
-        min-height: max-content;
-    }
-
+    .heading { padding: 60px 25px 0; }
+    .slickSlider { padding: 30px 0 60px; }
+    :host ::ng-deep .slick-list { padding-left: 14px !important; }
+    .cards { margin: 0 8px; }
+    .feedback { width: 300px; min-height: 0; padding: 28px 24px 24px; }
 }

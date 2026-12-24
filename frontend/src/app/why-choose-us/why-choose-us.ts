@@ -12,22 +12,22 @@ export class WhyChooseUs {
 
   qualities = [
     {
-      icon: 'bi bi-star-fill',
+      icon: 'bi bi-gem',
       title: 'Premium Ingredients',
       description: 'We use only top-quality natural ingredients for authentic taste.'
     },
     {
-      icon: 'bi bi-shield-check',
+      icon: 'bi bi-patch-check',
       title: 'Hygienic Preparation',
       description: 'Prepared in clean, certified kitchens with high hygiene standards.'
     },
     {
-      icon: 'bi bi-award',
+      icon: 'bi bi-flower2',
       title: 'Traditional Taste',
       description: 'Experience rich, traditional flavors crafted with care.'
     },
     {
-      icon: 'bi bi-truck',
+      icon: 'bi bi-box-seam',
       title: 'Fast Delivery',
       description: 'Get your favorites delivered fresh and fast to your door.'
     }

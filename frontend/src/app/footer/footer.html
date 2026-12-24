@@ -1,70 +1,54 @@
-<div class="main">
-  <div class="footer-column-about">
-    <div class="header">About</div>
-    <p>We bring you authentic, traditional flavors crafted with premium natural ingredients and high hygiene
-      standards.
-      Our products are made with care in certified kitchens to ensure quality and freshness.
-      With fast delivery and a passion for taste, we're dedicated to making your every bite memorable.</p>
-    <div class="d-flex gap-3 mb-2">
-      <a href=""><i class="bi bi-facebook fs-4 text-dark"></i></a>
-      <a href=""><i class="bi bi-instagram fs-4 text-dark"></i></a>
-      <a href=""><i class="bi bi-twitter fs-4 text-dark"></i></a>
-      <a href=""><i class="bi bi-linkedin fs-4 text-dark"></i></a>
+<footer class="site-footer">
+  <div class="footer-top">
+
+    <div class="brand">
+      <a routerLink="/" class="logo" aria-label="Crumbs home">
+        <img src="assets/logo.webp" alt="Crumbs" loading="lazy" decoding="async" />
+      </a>
+      <p>
+        Authentic, traditional flavours crafted with premium natural ingredients and high hygiene standards.
+        Made with care in certified kitchens, delivered fresh to your door.
+      </p>
+      <div class="social">
+        <a href="https://www.instagram.com/crumbs.mukhwas" target="_blank" rel="noopener" aria-label="Crumbs on Instagram">
+          <i class="bi bi-instagram"></i>
+        </a>
+      </div>
     </div>
-  </div>
 
-  <div class="mobile-flex">
-
-    <div class="footer-column">
-      <div class="header">Quick Links</div>
+    <nav class="col" aria-label="Explore">
+      <div class="col-title">Explore</div>
       <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/collection">Products</a></li>
-        <li><a href="/contact">Contact Us</a></li>
-        <li><a href="/privacy">Privacy Policy</a></li>
-        <li><a href="/blogs">Blogs</a></li>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/collections">All Products</a></li>
+        <li><a routerLink="/blogs">Journal</a></li>
+        <li><a routerLink="/contact">Contact Us</a></li>
       </ul>
-    </div>
+    </nav>
 
-    <div class="footer-column">
-      <div class="header">Shop</div>
+    <nav class="col" aria-label="Shop">
+      <div class="col-title">Shop</div>
       <ul>
-        <li><a href="/collections">Shop By Category</a></li>
-        <li><a href="/customized-order">Customized Order</a></li>
-        <li><a href="/track-order">Track Your Order</a></li>
-        <li><a href="/return-refund">Return &amp; Refund</a></li>
-        <li><a href="/contact">Get in Touch</a></li>
-        <li><a href="/terms">Terms and Conditions</a></li>
+        <li><a routerLink="/collections">Shop By Category</a></li>
+        <li><a routerLink="/customized-order">Customized Order</a></li>
+        <li><a routerLink="/track-order">Track Your Order</a></li>
+        <li><a routerLink="/wishlist">Wishlist</a></li>
       </ul>
-    </div>
+    </nav>
+
+    <nav class="col" aria-label="Help">
+      <div class="col-title">Help &amp; Policies</div>
+      <ul>
+        <li><a routerLink="/return-refund">Return &amp; Refund</a></li>
+        <li><a routerLink="/privacy">Privacy Policy</a></li>
+        <li><a routerLink="/terms">Terms &amp; Conditions</a></li>
+        <li><a routerLink="/contact">Get in Touch</a></li>
+      </ul>
+    </nav>
 
   </div>
 
-  <div id="desktop" class="footer-column">
-    <div class="header">Quick Links</div>
-    <ul>
-      <li><a href="/">Home</a></li>
-      <li><a href="/products">Products</a></li>
-      <li><a href="/contact">Contact Us</a></li>
-      <li><a href="/privacy">Privacy Policy</a></li>
-      <li><a href="/blogs">Blogs</a></li>
-    </ul>
+  <div class="footer-bottom">
+    <p>© {{ currentYear }} Crumbs. All rights reserved.</p>
   </div>
-
-  <div id="desktop" class="footer-column">
-    <div class="header">Shop</div>
-    <ul>
-      <li><a href="/collections">Shop By Category</a></li>
-      <li><a href="/customized-order">Customized Order</a></li>
-      <li><a href="/track-order">Track Your Order</a></li>
-      <li><a href="/return-refund">Return &amp; Refund</a></li>
-      <li><a href="/contact">Get in Touch</a></li>
-      <li><a href="/terms">Terms and Conditions</a></li>
-    </ul>
-  </div>
-
-</div>
-
-<div class="footer">
-  <p>© {{ currentYear }} Crumbs. All rights reserved.</p>
-</div>
+</footer>

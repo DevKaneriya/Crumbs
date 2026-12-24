@@ -13,24 +13,21 @@
     <app-feedback></app-feedback>
     <app-instagram-feed></app-instagram-feed>
 
-    <div class="blogs">
-
-        <div class="header">
-            Latest Articles
+    <section class="journal">
+        <div class="section-head">
+            <span class="eyebrow">The Crumbs Journal</span>
+            <h2 class="section-title">Stories Worth Savouring</h2>
+            <p class="section-sub">The history, flavours and little rituals behind every spoonful of mukhwas.</p>
         </div>
 
-        <div class="cards">
-            <div class="card-data" *ngFor=" let blog of blogs" (click)="navigate(blog.route)">
-                <div class="image-container">
-                    <img src={{blog.img}} />
-                </div>
-                <div class="title">
-                    {{blog.title}}
-                </div>
-            </div>
-
+        <div class="journal-grid">
+            <app-blog-card *ngFor="let blog of latest" [blog]="blog"></app-blog-card>
         </div>
-    </div>
+
+        <div class="journal-more">
+            <a class="btn-pill ghost" routerLink="/blogs">View all stories</a>
+        </div>
+    </section>
 
     <app-marque></app-marque>
     <app-footer></app-footer>

@@ -1,0 +1,14 @@
+<svg class="string" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <path class="rope" d="M0 0Q50 200 100 0" /><path class="twist" d="M0 0Q50 200 100 0" />
+</svg>
+@for (route of routes; track route; let i = $index) {
+  <a [routerLink]="['/collections', route]" (click)="picked.emit()" [attr.aria-label]="names[route]" [style.--drop]="drop(i)" [style.--i]="i">
+    <span class="hang">
+      <svg class="peg" viewBox="0 0 14 34" aria-hidden="true">
+        <path d="M2 2.5Q2 1 3.500 1h7Q12 1 12 2.500L13 31q0 2-2 2H9L7.600 22H6.400L5 33H3q-2 0-2-2Z" />
+        <path class="wire" d="M1 13.500h12M1.200 16h11.600" />
+      </svg>
+      <img [src]="'assets/category/labels/' + route + '.webp'" alt="" width="246" height="346" />
+    </span>
+  </a>
+}

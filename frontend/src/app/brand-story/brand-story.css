@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: url('/assets/brand-story-bg.png') center/cover no-repeat;
+  background: url('/assets/brand-story-bg.webp') center/cover no-repeat;
   overflow: hidden;
 }
 

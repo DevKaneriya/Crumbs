@@ -1,10 +1,16 @@
 <section>
-    <h2 class="header">Why Choose Us</h2>
+    <div class="section-head">
+        <span class="eyebrow">The Crumbs Promise</span>
+        <h2 class="section-title">Why Choose Us</h2>
+        <p class="section-sub">Four things we never compromise on, in every jar we pack.</p>
+    </div>
+
     <div class="qualities-container">
-        <div class="quality-card" *ngFor="let item of qualities">
-            <i class="quality-icon" [class]="item.icon"></i>
-            <div class="title">{{ item.title }}</div>
-            <div class="description">{{ item.description }}</div>
-        </div>
+        <article class="quality-card" *ngFor="let item of qualities; let i = index">
+            <span class="num" aria-hidden="true">0{{ i + 1 }}</span>
+            <span class="icon-wrap"><i class="quality-icon" [class]="item.icon"></i></span>
+            <h3 class="title">{{ item.title }}</h3>
+            <p class="description">{{ item.description }}</p>
+        </article>
     </div>
 </section>

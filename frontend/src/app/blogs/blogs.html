@@ -1,20 +1,47 @@
 <app-header></app-header>
 
-<div class="main">
+<main class="journal">
 
-    <div class="header">
-        Latest Articles
+  <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">The Crumbs Journal</span>
+      <h1>Stories from the <span class="accent">Mukhwas</span> Jar</h1>
+      <p>History, flavours, wellness and little rituals — everything we love about the sweetest way to end a meal.</p>
+    </div>
+  </section>
+
+  <!-- ── Filters ──────────────────────────────────────────────────────── -->
+  <nav class="filters" aria-label="Filter articles by topic">
+    <button type="button" *ngFor="let cat of categories" class="chip" [class.active]="active === cat"
+      [attr.aria-pressed]="active === cat" (click)="select(cat)">
+      {{ cat }}<span class="count">{{ count(cat) }}</span>
+    </button>
+  </nav>
+
+  <!-- ── Stories ──────────────────────────────────────────────────────── -->
+  <section class="stories">
+
+    <div class="lead" *ngIf="featured">
+      <app-blog-card [blog]="featured" [featured]="true"></app-blog-card>
     </div>
 
-    <div class="cards">
-        <div class="card-data" *ngFor=" let blog of blogs" (click)="navigate(blog.route)">
-            <div class="image-container">
-                <img src={{blog.img}} />
-            </div>
-            <div class="title">
-                {{blog.title}}
-            </div>
-        </div>
+    <div class="grid" *ngIf="rest.length">
+      <app-blog-card *ngFor="let blog of rest" [blog]="blog"></app-blog-card>
     </div>
-</div>
-    <app-footer></app-footer>
+
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────────────────────── -->
+  <section class="cta">
+    <div class="cta-inner">
+      <span class="eyebrow">Fresh from our kitchen</span>
+      <h2>Hungry for the real thing?</h2>
+      <p>Explore handcrafted mukhwas, churan, supari and gift boxes — made in small batches and delivered fresh.</p>
+      <a class="btn-pill" routerLink="/collections">Shop the collection</a>
+    </div>
+  </section>
+
+</main>
+
+<app-footer></app-footer>

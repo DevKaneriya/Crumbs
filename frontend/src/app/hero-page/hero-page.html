@@ -4,9 +4,14 @@
 
       <!-- Slide 1 -->
       <div class="carousel-item active">
-        <img src="assets/slide1.png" class="d-block w-100 hero-img" alt="Slide 1">
+        <picture>
+          <source media="(min-width: 769px)" sizes="100vw" width="1920" height="823"
+            srcset="assets/combo-wide-960.webp 960w, assets/combo-wide-1920.webp 1920w">
+          <img src="assets/combo-1920.webp" srcset="assets/combo-960.webp 960w, assets/combo-1920.webp 1920w" sizes="100vw"
+          width="1920" height="1080" fetchpriority="high" decoding="async" class="d-block w-100 hero-img" alt="Festive maroon gift hamper with five jars of mukhwas">
+        </picture>
         <div class="combo">
-          <button>
+          <button type="button" routerLink="/collections/gifts-combos">
             Best Seller Combo
           </button>
         </div>
@@ -14,9 +19,14 @@
 
       <!-- Slide 2 -->
       <div class="carousel-item">
-        <img src="assets/combo.png" class="d-block w-100 hero-img" alt="Slide 2">
+        <picture>
+          <source media="(min-width: 769px)" sizes="100vw" width="1920" height="823"
+            srcset="assets/slide1-wide-960.webp 960w, assets/slide1-wide-1920.webp 1920w">
+          <img src="assets/slide1-1920.webp" srcset="assets/slide1-960.webp 960w, assets/slide1-1920.webp 1920w" sizes="100vw"
+          width="1920" height="1080" fetchpriority="low" decoding="async" class="d-block w-100 hero-img" alt="Brass bowl of colourful sugar-coated fennel mukhwas beside chai">
+        </picture>
         <div class="combo">
-          <button>
+          <button type="button" routerLink="/collections/gifts-combos">
             Best Seller Combo
           </button>
         </div>
@@ -24,9 +34,14 @@
 
       <!-- Slide 3 -->
       <div class="carousel-item">
-        <img src="assets/slide2.png" class="d-block w-100 hero-img" alt="Slide 3">
+        <picture>
+          <source media="(min-width: 769px)" sizes="100vw" width="1920" height="823"
+            srcset="assets/slide2-wide-960.webp 960w, assets/slide2-wide-1920.webp 1920w">
+          <img src="assets/slide2-1920.webp" srcset="assets/slide2-960.webp 960w, assets/slide2-1920.webp 1920w" sizes="100vw"
+          width="1920" height="1080" fetchpriority="low" decoding="async" class="d-block w-100 hero-img" alt="Festive table with a silver platter of mouth fresheners">
+        </picture>
         <div class="combo">
-          <button>
+          <button type="button" routerLink="/collections/gifts-combos">
             Best Seller Combo
           </button>
         </div>
@@ -34,9 +49,14 @@
 
       <!-- Slide 4 -->
       <div class="carousel-item">
-        <img src="assets/slide3.png" class="d-block w-100 hero-img" alt="Slide 4">
+        <picture>
+          <source media="(min-width: 769px)" sizes="100vw" width="1920" height="823"
+            srcset="assets/slide3-wide-960.webp 960w, assets/slide3-wide-1920.webp 1920w">
+          <img src="assets/slide3-1920.webp" srcset="assets/slide3-960.webp 960w, assets/slide3-1920.webp 1920w" sizes="100vw"
+          width="1920" height="1080" fetchpriority="low" decoding="async" class="d-block w-100 hero-img" alt="Paan leaves and mukhwas on a silver tray over emerald velvet">
+        </picture>
         <div class="combo">
-          <button>
+          <button type="button" routerLink="/collections/gifts-combos">
             Best Seller Combo
           </button>
         </div>
@@ -47,11 +67,11 @@
 
     <!-- Controls -->
     <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev">
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       <span class="visually-hidden">Previous</span>
     </button>
     <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next">
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       <span class="visually-hidden">Next</span>
     </button>
 

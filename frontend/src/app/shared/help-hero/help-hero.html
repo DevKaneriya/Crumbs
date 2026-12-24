@@ -1,0 +1,12 @@
+<div class="hero">
+  <nav class="trail" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>/</span>{{ title }}</nav>
+  <h1>{{ title }}</h1>
+  @if (intro) { <p class="intro kb-rich" [innerHTML]="intro"></p> }
+</div>
+<nav class="tabs" aria-label="Help and policies">
+  <div class="track">
+    @for (l of links; track l.path) {
+      <a [routerLink]="l.path" routerLinkActive="on" ariaCurrentWhenActive="page"><i class="bi" [class]="l.icon"></i>{{ l.label }}</a>
+    }
+  </div>
+</nav>

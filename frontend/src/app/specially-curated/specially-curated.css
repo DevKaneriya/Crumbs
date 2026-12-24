@@ -1,177 +1,120 @@
-.main {
+.curated {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 90px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 80px;
+}
+
+:host {
+  display: block;
   background-color: var(--background-color);
-  padding: var(--padding);
-  display: flex;
-  justify-content: space-around;
 }
 
 .image {
-  display: flex;
-  justify-content: right;
-  width: 50%;
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 540px;
+}
+
+.image::before {
+  content: '';
+  position: absolute;
+  inset: 22px -22px -22px 22px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(244, 160, 25, 0.35), rgba(107, 43, 43, 0.18));
+  z-index: 0;
 }
 
 .image img {
-  min-width: 300px;
-  max-width: 600px;
-  width: 70%;
-  height: 100%;
-  max-height: 550px;
-}
-
-.right-content {
   position: relative;
-  width: 50%;
-  display: flex;
-  align-items: center;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 28px;
+  box-shadow: var(--shadow-lift);
 }
 
-.wrapper {
-  background-color: var(--background-color);
-  padding: 40px 60px;
+.tag {
   position: absolute;
-  left: -40px;
+  z-index: 2;
+  left: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 251, 0.95);
+  backdrop-filter: blur(6px);
+  font-family: var(--head-font);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--maroon);
+}
+.tag i { color: var(--orange-deep); }
+
+.copy {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  align-items: flex-start;
+  gap: 18px;
 }
 
 .header {
-  font-size: var(--header);
-  font-weight: var(--header-weight);
   font-family: var(--head-font);
-  color: var(--head-color);
-  width: 70%;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--ink);
 }
 
 .content {
-  font-size: var(--content);
-  font-weight: var(--content-weight);
-  width: 70%;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--ink-soft);
 }
 
-button {
-  font-size: var(--button);
-  font-weight: 600;
-  background-color: transparent;
-  border: none;
-  width: max-content;
-  position: relative;
-  cursor: pointer;
+.points {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-button::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -3px;
-  height: 2px;
-  width: 100%;
-  background: black;
-  transition: width 0.4s ease;
-  transition-delay: 0.4s;
+.points li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.points i { color: var(--orange-deep); font-size: 20px; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
 }
 
-button::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  height: 2px;
-  width: 0;
-  background: black;
-  transition: width 0.4s ease;
+@media (max-width: 960px) {
+  .curated { grid-template-columns: 1fr; gap: 56px; padding: 64px 25px; }
+  .image { max-width: 460px; }
+  .image::before { inset: 16px -12px -16px 12px; }
 }
 
-button:hover::before {
-  width: 0;
-  transition-delay: 0s;
-}
-
-button:hover::after {
-  width: 100%;
-  transition-delay: 0.4s;
-}
-
-
-
-@media(max-width: 1250px) {
-
-  .header {
-    width: 100%;
-  }
-
-  .content {
-    width: 100%;
-  }
-
-  .image img {
-    width: 100%;
-  }
-
-}
-
-
-@media (max-width:768px) {
-
-  .main {
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .image {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .image img {
-    width: 100%;
-  }
-
-  .right-content {
-    margin: 0 auto;
-    width: 90%;
-    height: 200px;
-  }
-
-  .wrapper {
-    left: 0%;
-    top: -40px;
-    padding: 40px 30px;
-  }
-
-  .header {
-    width: 100%;
-  }
-
-  .content {
-    width: 100%;
-  }
-
-}
-
-
-
-@media (max-width:458px) {
-
-  .right-content {
-    height: 230px;
-  }
-
-}
-
-@media (max-width:414px) {
-
-  .right-content {
-    height: 250px;
-  }
-
-}
-
-@media (max-width:379px) {
-
-  .right-content {
-    height: 290px;
-  }
-
+@media (max-width: 480px) {
+  .curated { padding: 52px 20px; }
+  .actions .btn-pill { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
 }

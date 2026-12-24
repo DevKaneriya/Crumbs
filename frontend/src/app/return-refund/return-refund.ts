@@ -1,15 +1,10 @@
 import { Component } from '@angular/core';
-import { Header } from '../header/header';
-import { Footer } from '../footer/footer';
-import { KbPageComponent } from '../shared/kb-page';
+import { KbLayout } from '../shared/kb-layout/kb-layout';
 
 @Component({
   selector: 'app-return-refund',
   standalone: true,
-  imports: [Header, Footer],
-  templateUrl: './return-refund.html',
-  styleUrl: './return-refund.css'
+  imports: [KbLayout],
+  template: `<app-kb-layout slug="return-refund" title="Return &amp; Refund Policy"></app-kb-layout>`
 })
-export class ReturnRefund extends KbPageComponent {
-  protected readonly slug = 'return-refund';
-}
+export class ReturnRefund {}

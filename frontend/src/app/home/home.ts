@@ -12,42 +12,21 @@ import { WhyChooseUs } from "../why-choose-us/why-choose-us";
 import { BrandStory } from "../brand-story/brand-story";
 import { StatsCounter } from "../stats-counter/stats-counter";
 import { InstagramFeed } from "../instagram-feed/instagram-feed";
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { BlogCard } from '../blog-card/blog-card';
+import { BLOGS } from '../blogs/blog-data';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, Header, ProductTemplate, HeroPage, ProductSwiper, Category, Feedback, Footer, Marque, SpeciallyCurated, WhyChooseUs, BrandStory, StatsCounter, InstagramFeed],
+  imports: [CommonModule, RouterLink, BlogCard, Header, ProductTemplate, HeroPage, ProductSwiper, Category, Feedback, Footer, Marque, SpeciallyCurated, WhyChooseUs, BrandStory, StatsCounter, InstagramFeed],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
 export class Home {
 
-  constructor(private router: Router) { }
-
-  navigate(slug: string) {
-    this.router.navigate(['/blogs', slug]).then(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-
-  blogs = [
-    {
-      img: "assets/blogs/blog1.png",
-      title: "The Story Behind the Word Mukhwas",
-      route: "story-behind-the-word-mukhwas"
-    },
-    {
-      img: "assets/blogs/blog2.jpg",
-      title: "Health Benefits of Mukhwas Ingredients",
-      route: "health-benefits-of-mukhwas-ingredients"
-    },
-    {
-      img: "assets/blogs/blog3.png",
-      title: "Why Restaurants Always Serve Fennel Seeds After Meals",
-      route: "why-restaurants-serve-fennel-seeds-after-meals"
-    }
-  ]
+  /** Three most recent journal stories shown on the home page. */
+  latest = BLOGS.slice(0, 3);
 
 }

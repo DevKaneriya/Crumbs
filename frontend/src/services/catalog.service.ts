@@ -28,7 +28,7 @@ export class CatalogService {
   ];
   
   // Cache for categories and products
-  private categoriesCache$ = signal<Category[] | null>(null);
+  private categoriesRequest$?: Observable<Category[]>;
   private productsCache$ = signal<ProductList[] | null>(null);
 
   constructor(private http: HttpClient) { }
@@ -47,11 +47,22 @@ export class CatalogService {
    * Get all categories
    */
   getCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(`${this.apiUrl}/categories/`).pipe(
-      map(categories => this.sortCategories(categories)),
-      tap(categories => this.categoriesCache$.set(categories)),
+    // Several components ask for this on the same page: make one request and share it.
+    this.categoriesRequest$ ??= this.http.get<Category[]>(`${this.apiUrl}/categories/`).pipe(
+      map(categories => this.sortCategories(categories).map(c => ({
+        ...c,
+        icon: this.toWebp(c.icon),
+        image: this.toWebp(c.image),
+      }))),
+      tap({ error: () => this.categoriesRequest$ = undefined }),
       shareReplay(1)
     );
+    return this.categoriesRequest$;
+  }
+
+  /** The database stores the original .png names; the bundled files are WebP. */
+  private toWebp(path: string): string {
+    return path?.replace(/^(assets\/.+)\.(png|jpe?g)$/i, '$1.webp');
   }
 
   /**

@@ -1,96 +1,47 @@
 <app-header></app-header>
 <!-- Contact details come from the knowledge base (Django admin → Knowledge Base → Store info). -->
+<main>
+  <app-help-hero title="Get in Touch" intro="Questions, feedback, or just a hello. We'd love to hear from you."></app-help-hero>
 
-<div class="page-wrapper">
+  <div class="wrap">
+    <div class="ways">
+      <a class="way" [href]="'tel:' + store()['phone_e164']">
+        <i class="bi bi-telephone"></i>
+        <h2>Call us</h2>
+        <strong>{{ store()['phone'] }}</strong>
+        <span>{{ store()['business_days'] }}, {{ store()['business_hours'] }}</span>
+      </a>
+      <a class="way" [href]="whatsappLink()" target="_blank" rel="noopener">
+        <i class="bi bi-whatsapp"></i>
+        <h2>WhatsApp</h2>
+        <strong>{{ store()['whatsapp'] }}</strong>
+        <span>Send a message any time</span>
+      </a>
+      <a class="way" [href]="'mailto:' + store()['email']">
+        <i class="bi bi-envelope"></i>
+        <h2>Email us</h2>
+        <strong>{{ store()['email'] }}</strong>
+        <span>{{ store()['email_response_time'] }}</span>
+      </a>
+    </div>
 
-  <!-- Hero Banner -->
-  <div class="hero-banner">
-    <div class="hero-content">
-      <h1>Get in Touch</h1>
-      <nav class="breadcrumb">
-        <span><a href="/">Home</a></span>&nbsp;>&nbsp;<span class="active">Get in Touch</span>
-      </nav>
-      <p class="hero-sub">We'd love to hear from you — questions, feedback, or just a hello!</p>
+    <div class="split">
+      <section>
+        <h2>Visit or write to us</h2>
+        <dl>
+          <div><dt>Address</dt><dd>{{ store()['address'] }}<small>{{ store()['address_note'] }}</small></dd></div>
+          <div><dt>Working hours</dt><dd>{{ store()['business_hours_long'] }}</dd></div>
+          <div><dt>Manufactured by</dt><dd>{{ store()['company_name'] }}</dd></div>
+          <div><dt>FSSAI licence</dt><dd>{{ store()['fssai_license'] }}</dd></div>
+        </dl>
+      </section>
+
+      <aside>
+        <h2>Planning a wedding, event or corporate gift?</h2>
+        <p>We put together personalised mukhwas hampers and bulk orders. Tell us what you have in mind.</p>
+        <a class="btn-pill" routerLink="/customized-order">See customized orders</a>
+      </aside>
     </div>
   </div>
-
-  <div class="contact-body">
-
-    <!-- Info Cards -->
-    <div class="info-cards">
-      <div class="info-card">
-        <div class="card-icon"><i class="bi bi-telephone-fill"></i></div>
-        <h3>Call Us</h3>
-        <p>{{ store()['phone'] }}</p>
-        <span class="card-note">{{ store()['business_days'] }} &nbsp;|&nbsp; {{ store()['business_hours'] }}</span>
-      </div>
-      <div class="info-card">
-        <div class="card-icon"><i class="bi bi-envelope-fill"></i></div>
-        <h3>Email Us</h3>
-        <p><a [href]="'mailto:' + store()['email']">{{ store()['email'] }}</a></p>
-        <span class="card-note">{{ store()['email_response_time'] }}</span>
-      </div>
-      <div class="info-card">
-        <div class="card-icon"><i class="bi bi-geo-alt-fill"></i></div>
-        <h3>Our Address</h3>
-        <p>{{ store()['address'] }}</p>
-        <span class="card-note">{{ store()['address_note'] }}</span>
-      </div>
-    </div>
-
-    <!-- Details Section -->
-    <div class="details-section">
-      <div class="details-left">
-        <h2>We're Here for You</h2>
-        <p>
-          Do you have any inquiries about our mouth fresheners or services? Reach out and we'll gladly
-          address all your queries. Whether it's an order issue, a bulk enquiry, or just curiosity about
-          our products — no question is too small.
-        </p>
-        <ul class="detail-list">
-          <li>
-            <span class="detail-label"><i class="bi bi-building"></i>&nbsp; Manufactured by</span>
-            <span>{{ store()['company_name'] }}</span>
-          </li>
-          <li>
-            <span class="detail-label"><i class="bi bi-patch-check-fill"></i>&nbsp; FSSAI License</span>
-            <span>{{ store()['fssai_license'] }}</span>
-          </li>
-          <li>
-            <span class="detail-label"><i class="bi bi-clock-fill"></i>&nbsp; Working Hours</span>
-            <span>{{ store()['business_hours_long'] }}</span>
-          </li>
-          <li>
-            <span class="detail-label"><i class="bi bi-whatsapp"></i>&nbsp; WhatsApp</span>
-            <span>{{ store()['whatsapp'] }}</span>
-          </li>
-        </ul>
-        <a [href]="'mailto:' + store()['email']" class="cta-btn">
-          <i class="bi bi-envelope"></i>&nbsp; Send us an Email
-        </a>
-      </div>
-
-      <div class="details-right">
-        <div class="highlight-box">
-          <div class="highlight-icon"><i class="bi bi-chat-heart-fill"></i></div>
-          <h3>Quick Response Guarantee</h3>
-          <p>
-            Our friendly team strives to respond to every query within <strong>24–48 hours</strong>.
-            For urgent matters, give us a call directly.
-          </p>
-        </div>
-        <div class="highlight-box">
-          <div class="highlight-icon"><i class="bi bi-bag-heart-fill"></i></div>
-          <h3>Customized Orders?</h3>
-          <p>
-            Looking for bulk or personalised packaging for events? We'd love to help.
-            <a href="/customized-order">Learn more about customized orders.</a>
-          </p>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
+</main>
 <app-footer></app-footer>

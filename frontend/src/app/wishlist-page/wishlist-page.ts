@@ -1,16 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { Header } from "../header/header";
 import { Footer } from "../footer/footer";
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Wishlistservice } from '../../services/wishlistservice';
+import { CardString } from '../shared/card-string/card-string';
 import { CatalogService } from '../../services/catalog.service';
 import { ProductList } from '../../models/catalog.models';
 
 @Component({
   selector: 'app-wishlist-page',
   standalone: true,
-  imports: [CommonModule, Header, Footer],
+  imports: [CommonModule, Header, Footer, RouterLink, CardString],
   templateUrl: './wishlist-page.html',
   styleUrl: './wishlist-page.css'
 })

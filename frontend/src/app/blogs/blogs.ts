@@ -1,61 +1,45 @@
-import { Component } from '@angular/core';
-import { Header } from "../header/header";
-import { Footer } from "../footer/footer";
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
+import { Header } from '../header/header';
+import { Footer } from '../footer/footer';
+import { BlogCard } from '../blog-card/blog-card';
+import { BLOGS, BLOG_CATEGORIES, Blog } from './blog-data';
 
 @Component({
   selector: 'app-blogs',
   standalone: true,
-  imports: [CommonModule, Header, Footer],
+  imports: [CommonModule, RouterLink, Header, Footer, BlogCard],
   templateUrl: './blogs.html',
   styleUrl: './blogs.css'
 })
-export class Blogs {
+export class Blogs implements OnInit {
 
-  constructor(private router: Router) { }
+  readonly all: Blog[] = BLOGS;
+  readonly categories: string[] = ['All', ...BLOG_CATEGORIES];
+  active = 'All';
 
-  navigate(slug: string) {
-    this.router.navigate(['/blogs', slug]).then(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  constructor(private title: Title, private meta: Meta) { }
+
+  ngOnInit(): void {
+    this.title.setTitle('The Crumbs Journal | Stories, Guides & Traditions of Mukhwas');
+    this.meta.updateTag({
+      name: 'description',
+      content: 'Read the stories behind mukhwas: its history, ingredients, health benefits, gifting ideas and how to store it fresh.'
     });
   }
 
-  blogs = [
-    {
-      img: "assets/blogs/blog1.png",
-      title: "The Story Behind the Word Mukhwas",
-      route: "story-behind-the-word-mukhwas"
-    },
-    {
-      img: "assets/blogs/blog2.jpg",
-      title: "Health Benefits of Mukhwas Ingredients",
-      route: "health-benefits-of-mukhwas-ingredients"
-    },
-    {
-      img: "assets/blogs/blog3.png",
-      title: "Why Restaurants Always Serve Fennel Seeds After Meals",
-      route: "why-restaurants-serve-fennel-seeds-after-meals"
-    },
-    {
-      img: "assets/blogs/blog4.jpg",
-      title: "The Art of Gifting Mukhwas: A Guide for Every Occasion",
-      route: "art-of-gifting-mukhwas"
-    },
-    {
-      img: "assets/blogs/blog5.jpg",
-      title: "Sugar-Free Mukhwas: All the Tradition, None of the Sugar",
-      route: "sugar-free-mukhwas-guide"
-    },
-    {
-      img: "assets/blogs/blog6.jpg",
-      title: "Paan Flavours Without the Paan: The Story of Paan Mukhwas",
-      route: "story-of-paan-mukhwas"
-    },
-    {
-      img: "assets/blogs/blog7.jpg",
-      title: "How to Store Mukhwas So It Stays Fresh and Crunchy",
-      route: "how-to-store-mukhwas"
-    }
-  ]
+  get filtered(): Blog[] {
+    return this.active === 'All' ? this.all : this.all.filter(b => b.category === this.active);
+  }
+
+  get featured(): Blog | undefined { return this.filtered[0]; }
+  get rest(): Blog[] { return this.filtered.slice(1); }
+
+  count(cat: string): number {
+    return cat === 'All' ? this.all.length : this.all.filter(b => b.category === cat).length;
+  }
+
+  select(cat: string): void { this.active = cat; }
 }

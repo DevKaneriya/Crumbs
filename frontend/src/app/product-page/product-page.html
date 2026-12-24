@@ -1,243 +1,171 @@
 <app-header></app-header>
 
-<div class="product-page bgclr">
-  <div class="container product-container" *ngIf="selectedProduct; else loadingState">
-    <div class="row product-row g-4 g-lg-5">
-      <!-- Image Gallery -->
-      <div class="col-lg-6 gallery-col">
-        <div class="gallery-wrapper">
-          <div class="thumbnail-strip" *ngIf="imageList.length > 1">
-            <button
-              *ngFor="let img of imageList; let i = index"
-              type="button"
-              class="thumb-btn"
-              [class.active]="i === currentIndex"
-              (click)="selectImage(i)"
-              [attr.aria-label]="'View image ' + (i + 1)"
-            >
-              <img [src]="img" [alt]="selectedProduct.name + ' thumbnail ' + (i + 1)" />
-            </button>
-          </div>
+<main class="page">
+  <ng-container *ngIf="selectedProduct as p; else notReady">
+    <nav class="trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a><span>/</span>
+      <ng-container *ngIf="mainCategory as c"><a [routerLink]="['/collections', c.route]">{{ c.text }}</a><span>/</span></ng-container>
+      {{ p.name }}
+    </nav>
 
-          <div
-            class="main-gallery"
-            (mouseenter)="hovering = true"
-            (mouseleave)="hovering = false"
-          >
-            <img
-              [src]="selectedImage"
-              class="main-image"
-              [alt]="selectedProduct.name"
-            />
-
-            <button
-              *ngIf="hovering && imageList.length > 1"
-              type="button"
-              class="nav-arrow left"
-              (click)="prevImage()"
-              aria-label="Previous image"
-            >
-              ‹
-            </button>
-            <button
-              *ngIf="hovering && imageList.length > 1"
-              type="button"
-              class="nav-arrow right"
-              (click)="nextImage()"
-              aria-label="Next image"
-            >
-              ›
-            </button>
-
-            <button type="button" class="wishlist-btn-gallery" (click)="toggleWishlist()">
-              <i class="fas fa-heart" [class.active]="isInWishlist"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="mobile-thumbnails" *ngIf="imageList.length > 1">
-          <button
-            *ngFor="let img of imageList; let i = index"
-            type="button"
-            class="thumb-btn"
-            [class.active]="i === currentIndex"
-            (click)="selectImage(i)"
-          >
-            <img [src]="img" [alt]="selectedProduct.name + ' thumbnail ' + (i + 1)" />
+    <div class="top">
+      <!-- Gallery -->
+      <div class="gallery" [class.single]="imageList.length < 2">
+        <div class="thumbs" *ngIf="imageList.length > 1">
+          <button *ngFor="let img of imageList; let i = index" type="button" [class.active]="i === currentIndex"
+            (click)="selectImage(i)" [attr.aria-label]="'View image ' + (i + 1)" [attr.aria-pressed]="i === currentIndex">
+            <img [src]="img" alt="" />
           </button>
         </div>
-      </div>
 
-      <!-- Product Info -->
-      <div class="col-lg-6 info-col">
-        <div class="product-info">
-          <div class="title-row">
-            <h1 class="product-title">{{ selectedProduct.name }}</h1>
-          </div>
-
-          <div class="size-section" *ngIf="selectedProduct.variants.length">
-            <div class="size-label">
-              Size: <strong>{{ selectedWeight?.weight }}</strong>
-            </div>
-            <div class="size-options">
-              <button
-                *ngFor="let variant of selectedProduct.variants"
-                type="button"
-                class="size-btn"
-                [class.selected]="selectedWeight?.weight === variant.weight"
-                [class.out-of-stock-btn]="!variant.in_stock"
-                [disabled]="!variant.in_stock"
-                (click)="selectWeight(variant)"
-                [title]="variant.in_stock ? variant.weight : variant.weight + ' — Out of Stock'"
-              >
-                {{ variant.weight }}
-                <span class="oos-label" *ngIf="!variant.in_stock">Out of Stock</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="price-section" *ngIf="selectedWeight">
-            <div class="price-row">
-              <span class="sale-price">
-                Rs. {{ selectedWeight.discounted_price | number:'1.2-2' }}
-              </span>
-              <span class="regular-price" *ngIf="hasDiscount">
-                Rs. {{ selectedWeight.original_price | number:'1.2-2' }}
-              </span>
-            </div>
-            <span class="save-badge" *ngIf="hasDiscount && savePercent > 0">
-              Save {{ savePercent }}%
-            </span>
-            <p class="tax-note">Tax included.</p>
-          </div>
-
-          <div class="quantity-section">
-            <label class="qty-label">Quantity</label>
-            <div class="qty-control">
-              <button type="button" (click)="decreaseQty()" [disabled]="quantity <= 1">−</button>
-              <span class="qty-value">{{ quantity }}</span>
-              <button type="button" (click)="increaseQty()">+</button>
-            </div>
-          </div>
-
-          <button type="button" class="add-to-cart-btn"
-            [class.out-of-stock-btn-main]="selectedWeight && !selectedWeight.in_stock"
-            [disabled]="!selectedWeight || !selectedWeight.in_stock"
-            (click)="addToCart()">
-            {{ selectedWeight && !selectedWeight.in_stock ? 'Out of Stock' : 'Add to cart' }}
+        <div class="stage">
+          <img [src]="selectedImage" [alt]="p.name" />
+          <span class="save" *ngIf="hasDiscount && savePercent > 0">Save {{ savePercent }}%</span>
+          <button type="button" class="round heart" (click)="toggleWishlist()" [attr.aria-pressed]="isInWishlist"
+            [attr.aria-label]="isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'">
+            <i class="bi" [ngClass]="isInWishlist ? 'bi-heart-fill' : 'bi-heart'"></i>
           </button>
+          <ng-container *ngIf="imageList.length > 1">
+            <button type="button" class="round prev" (click)="prevImage()" aria-label="Previous image"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="round next" (click)="nextImage()" aria-label="Next image"><i class="bi bi-chevron-right"></i></button>
+          </ng-container>
+        </div>
+      </div>
 
-          <div class="action-links">
-            <button type="button" class="action-link" (click)="toggleAskQuestion()">
-              <i class="far fa-question-circle"></i> Ask a question
-            </button>
-            <button type="button" class="action-link" (click)="shareProduct()">
-              <i class="fas fa-share-alt"></i>
-              {{ shareCopied ? 'Link copied!' : 'Share' }}
-            </button>
-          </div>
+      <!-- Buying panel -->
+      <div class="buy">
+        <h1>{{ p.name }}</h1>
+        <p class="about" *ngIf="p.about">{{ p.about }}</p>
 
-          <div class="ask-form-overlay" *ngIf="showAskQuestion" (click)="toggleAskQuestion()">
-            <div class="ask-form" (click)="$event.stopPropagation()">
-              <button type="button" class="close-popup" (click)="toggleAskQuestion()">×</button>
-              <h3>Ask a Question</h3>
-              <p class="required-note">* Required fields</p>
-              <div class="form-group">
-                <input type="text" placeholder="Your name *" [(ngModel)]="askForm.name" />
-              </div>
-              <div class="form-group">
-                <input type="email" placeholder="Your email *" [(ngModel)]="askForm.email" />
-              </div>
-              <div class="form-group">
-                <textarea rows="4" placeholder="Your question *" [(ngModel)]="askForm.message"></textarea>
-              </div>
-              <button type="button" class="submit-btn" (click)="submitQuestion()">Submit Now</button>
-            </div>
+        <div class="price" *ngIf="selectedWeight as w">
+          <strong>Rs. {{ w.discounted_price | number:'1.0-2' }}</strong>
+          <s *ngIf="hasDiscount">Rs. {{ w.original_price | number:'1.0-2' }}</s>
+          <span>Tax included</span>
+        </div>
+
+        <fieldset class="sizes" *ngIf="p.variants.length">
+          <legend>Choose a size</legend>
+          <button *ngFor="let v of p.variants" type="button" [class.selected]="selectedWeight?.weight === v.weight"
+            [attr.aria-pressed]="selectedWeight?.weight === v.weight" [disabled]="!v.in_stock" (click)="selectWeight(v)">
+            <b>{{ v.weight }}</b>
+            <small>{{ v.in_stock ? 'Rs. ' + (v.discounted_price | number:'1.0-2') : 'Out of stock' }}</small>
+          </button>
+        </fieldset>
+
+        <div class="order">
+          <div class="qty" role="group" aria-label="Quantity">
+            <button type="button" (click)="decreaseQty()" [disabled]="quantity <= 1" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+            <span aria-live="polite">{{ quantity }}</span>
+            <button type="button" (click)="increaseQty()" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
           </div>
+          <button type="button" class="add" [disabled]="!selectedWeight?.in_stock" (click)="addToCart()">
+            <ng-container *ngIf="selectedWeight?.in_stock; else soldOut">Add to cart<span>Rs. {{ total | number:'1.0-2' }}</span></ng-container>
+            <ng-template #soldOut>Out of stock</ng-template>
+          </button>
+        </div>
+
+        <ul class="facts">
+          <li><i class="bi bi-truck"></i>Free shipping on orders above Rs. 599</li>
+          <li><i class="bi bi-box-seam"></i>Usually ships within 2 working days</li>
+          <li><i class="bi bi-cash-coin"></i>Cash on delivery on eligible orders</li>
+        </ul>
+
+        <div class="links">
+          <button type="button" (click)="toggleAskQuestion()"><i class="bi bi-chat-dots"></i>Ask a question</button>
+          <button type="button" (click)="shareProduct()"><i class="bi" [ngClass]="shareCopied ? 'bi-check2' : 'bi-share'"></i>{{ shareCopied ? 'Link copied' : 'Share' }}</button>
         </div>
       </div>
     </div>
 
-    <!-- Product Tabs -->
-    <div class="product-tabs">
-      <div class="tab-headers">
-        <button
-          type="button"
-          [class.active]="activeTab === 'description'"
-          (click)="setActiveTab('description')"
-        >
-          Product description
-        </button>
-        <button
-          type="button"
-          [class.active]="activeTab === 'shipping'"
-          (click)="setActiveTab('shipping')"
-        >
-          Shipping &amp; Return
-        </button>
-        <button
-          type="button"
-          [class.active]="activeTab === 'reviews'"
-          (click)="setActiveTab('reviews')"
-        >
-          Product reviews
-        </button>
+    <!-- Details -->
+    <section class="details">
+      <div class="tabs">
+        <button type="button" [class.active]="activeTab === 'description'" [attr.aria-pressed]="activeTab === 'description'" (click)="setActiveTab('description')">What's inside</button>
+        <button type="button" [class.active]="activeTab === 'shipping'" [attr.aria-pressed]="activeTab === 'shipping'" (click)="setActiveTab('shipping')">Shipping &amp; returns</button>
+        <button type="button" [class.active]="activeTab === 'reviews'" [attr.aria-pressed]="activeTab === 'reviews'" (click)="setActiveTab('reviews')">Reviews</button>
       </div>
 
-      <div class="tab-content">
-        <div class="tab-panel" *ngIf="activeTab === 'description'">
-          <p class="about-text" *ngIf="selectedProduct.about">{{ selectedProduct.about }}</p>
-
-          <div class="detail-block" *ngIf="selectedProduct.benefits?.length">
-            <h3>Benefits:</h3>
-            <ul>
-              <li *ngFor="let benefit of selectedProduct.benefits">{{ benefit }}</li>
-            </ul>
-          </div>
-
-          <div class="detail-block" *ngIf="selectedProduct.ingredients?.length">
-            <h3>Ingredients:</h3>
-            <p>{{ selectedProduct.ingredients!.join(', ') }}.</p>
-          </div>
-
-          <div class="detail-block" *ngIf="nutritionalEntries.length">
-            <h3>Nutritional Value:</h3>
-            <p>
-              <span *ngFor="let item of nutritionalEntries; let last = last">
-                {{ item.key }}: {{ item.value }}<span *ngIf="!last">, </span>
-              </span>
-            </p>
-          </div>
-
-          <p class="footer-note" *ngIf="selectedProduct.footer">{{ selectedProduct.footer }}</p>
+      <div class="inside" *ngIf="activeTab === 'description'">
+        <div *ngIf="p.benefits?.length">
+          <h2>Why you'll love it</h2>
+          <ul class="ticks"><li *ngFor="let b of p.benefits"><i class="bi bi-check2"></i>{{ b }}</li></ul>
         </div>
-
-        <div class="tab-panel" *ngIf="activeTab === 'shipping'">
-          <ul class="shipping-list">
-            <li>We typically ship the product within 2 working days of receiving the order.</li>
-            <li>Delivery is aimed within a week depending on your location.</li>
-            <li>Free shipping on orders above Rs. 599.</li>
-            <li>Cash on Delivery (COD) available on eligible orders.</li>
-            <li>Returns accepted within 7 days for unopened products in original packaging.</li>
-          </ul>
+        <div *ngIf="p.ingredients?.length">
+          <h2>Ingredients</h2>
+          <p>{{ p.ingredients!.join(', ') }}.</p>
+          <p class="store" *ngIf="p.footer">{{ p.footer }}</p>
         </div>
-
-        <div class="tab-panel" *ngIf="activeTab === 'reviews'">
-          <p class="no-reviews">No reviews yet. Be the first to review this product!</p>
+        <div *ngIf="nutritionalEntries.length">
+          <h2>Nutrition</h2>
+          <table><tr *ngFor="let n of nutritionalEntries"><th scope="row">{{ n.key }}</th><td>{{ n.value }}</td></tr></table>
         </div>
       </div>
+
+      <div class="text" *ngIf="activeTab === 'shipping'">
+        <p>We usually ship within 2 working days, and aim to deliver within a week depending on where you are. Shipping is free on orders above Rs. 599.</p>
+        <p>Because this is food, we can only take back items that arrive damaged or wrong. Tell us within 48 hours of delivery and we'll put it right.</p>
+        <a routerLink="/return-refund">Read the full return and refund policy</a>
+      </div>
+
+      <div class="text" *ngIf="activeTab === 'reviews'">
+        <p>No reviews yet for {{ p.name }}. Tried it? We'd love to know what you thought.</p>
+        <a routerLink="/contact">Get in touch</a>
+      </div>
+    </section>
+
+    <!-- Related -->
+    <section class="related" *ngIf="related.length">
+      <div class="related-head" *ngIf="mainCategory as c">
+        <app-card-string *ngIf="painted[c.route]" [routes]="[c.route]"></app-card-string>
+        <div>
+          <h2>More from {{ c.text }}</h2>
+          <a [routerLink]="['/collections', c.route]">See the whole range</a>
+        </div>
+      </div>
+      <div class="grid">
+        <a *ngFor="let r of related" [routerLink]="['/products', r.short]">
+          <span class="pic"><img [src]="r.images[0]?.image_path" [alt]="r.name" loading="lazy" /></span>
+          <b>{{ r.name }}</b>
+          <span class="from">From Rs. {{ fromPrice(r) | number:'1.0-2' }}</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Phone: price and button always within reach -->
+    <div class="bar">
+      <div><b>Rs. {{ total | number:'1.0-2' }}</b><small>{{ selectedWeight?.weight }} × {{ quantity }}</small></div>
+      <button type="button" class="add" [disabled]="!selectedWeight?.in_stock" (click)="addToCart()">{{ selectedWeight?.in_stock ? 'Add to cart' : 'Out of stock' }}</button>
     </div>
-  </div>
 
-  <ng-template #loadingState>
-    <div class="container product-container">
-      <div class="loading-state">
-        <div class="loading-spinner"></div>
-        <p>Loading product...</p>
-      </div>
+    <div class="overlay" *ngIf="showAskQuestion" (click)="toggleAskQuestion()">
+      <form class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" (click)="$event.stopPropagation()" (ngSubmit)="submitQuestion()">
+        <button type="button" class="round close" (click)="toggleAskQuestion()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        <h2 id="ask-title">Ask about {{ p.name }}</h2>
+        <label>Your name<input type="text" name="name" autocomplete="name" [(ngModel)]="askForm.name" /></label>
+        <label>Your email<input type="email" name="email" autocomplete="email" [(ngModel)]="askForm.email" /></label>
+        <label>Your question<textarea rows="4" name="message" [(ngModel)]="askForm.message"></textarea></label>
+        <button type="submit" class="add">Continue in email</button>
+        <p class="hint">This opens your email app with the question filled in, ready to send.</p>
+      </form>
     </div>
+  </ng-container>
+
+  <ng-template #notReady>
+    <div class="missing" *ngIf="failed; else loading">
+      <h1>We couldn't find that product</h1>
+      <p>It may have been renamed or sold out for good. The rest of the shop is right here.</p>
+      <a class="btn-pill" routerLink="/collections/all-products">Browse all products</a>
+    </div>
+    <ng-template #loading>
+      <div class="top skel" aria-busy="true" aria-label="Loading product">
+        <div class="skeleton sq"></div>
+        <div>
+          <div class="skeleton l1"></div><div class="skeleton l2"></div><div class="skeleton l2 s"></div><div class="skeleton l3"></div>
+        </div>
+      </div>
+    </ng-template>
   </ng-template>
-</div>
+</main>
 
 <app-why-choose-us></app-why-choose-us>
 <app-footer></app-footer>
