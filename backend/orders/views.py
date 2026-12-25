@@ -1,4 +1,8 @@
-from django.db.models import Q, Count, Sum, Max
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from django.db.models import Avg, Count, F, Max, Q, Sum
+from django.db.models.functions import Coalesce, Lower, Trim, TruncDate
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
@@ -23,6 +27,15 @@ from accounts.models import CartItem
 from decimal import Decimal
 
 logger = logging.getLogger(__name__)
+
+# The store's calendar day, whatever timezone the server runs in.
+STORE_TZ = ZoneInfo('Asia/Kolkata')
+
+# An online order is saved as Pending before the customer pays, so until it is
+# marked Paid it is an unfinished payment. A Pending COD order is a real order.
+UNPAID_ONLINE = Q(status='Pending') & ~Q(payment_method='COD')
+IS_SALE = ~Q(status='Cancelled') & ~UNPAID_ONLINE
+TO_SHIP = Q(status='Paid') | Q(status='Pending', payment_method='COD')
 
 
 # ===========================================================================
@@ -147,6 +160,7 @@ class AdminOrderListView(APIView):
       - status   : filter by order status  (e.g. ?status=Pending)
       - payment  : filter by payment method (e.g. ?payment=COD)
       - search   : match order id, customer email or full name
+      - queue    : to_ship | unpaid_online
       - date_from / date_to : YYYY-MM-DD range on created_at
     """
     permission_classes = [IsAuthenticated, IsAdminUser]
@@ -167,6 +181,9 @@ class AdminOrderListView(APIView):
 
         if status_filter:
             queryset = queryset.filter(status=status_filter)
+        queue = {'to_ship': TO_SHIP, 'unpaid_online': UNPAID_ONLINE}.get(request.query_params.get('queue'))
+        if queue is not None:
+            queryset = queryset.filter(queue)
         if payment_filter:
             queryset = queryset.filter(payment_method=payment_filter)
         if search:
@@ -239,13 +256,73 @@ class AdminOrderStatsView(APIView):
     GET /api/orders/admin/stats/
     Returns aggregate counts and revenue for the dashboard summary cards.
     Also includes top products, revenue trend, and customer counts.
+
+    ?days=7|30|90 sets the range of `period`: sales, orders, average order and
+    new customers against the same number of days before, plus the daily figures,
+    best sellers, cities and payment methods. Sales leave out cancelled orders
+    and unfinished online payments.
     """
     permission_classes = [IsAuthenticated, IsAdminUser]
+    PERIODS = (7, 30, 90)
+
+    @staticmethod
+    def _totals(orders):
+        t = orders.aggregate(sales=Sum('total_amount'), orders=Count('id'), average=Avg('total_amount'))
+        return {'sales': float(t['sales'] or 0), 'orders': t['orders'], 'average': round(float(t['average'] or 0), 2)}
+
+    def _period(self, days, today, User):
+        def midnight(day):
+            return datetime.combine(day, time.min, tzinfo=STORE_TZ)
+
+        start = midnight(today - timedelta(days=days - 1))
+        before = midnight(today - timedelta(days=2 * days - 1))
+        sales = Order.objects.filter(IS_SALE)
+        current = sales.filter(created_at__gte=start)
+        customers = User.objects.filter(is_staff=False)
+
+        by_day = {
+            row['day']: row for row in
+            current.annotate(day=TruncDate('created_at', tzinfo=STORE_TZ))
+            .values('day').annotate(count=Count('id'), revenue=Sum('total_amount')).order_by('day')
+        }
+        daily = []
+        for n in range(days):
+            day = today - timedelta(days=days - 1 - n)
+            row = by_day.get(day, {})
+            daily.append({'day': day, 'count': row.get('count', 0), 'revenue': float(row.get('revenue') or 0)})
+
+        return {
+            'days': days,
+            'current': {
+                **self._totals(current),
+                'new_customers': customers.filter(date_joined__gte=start).count(),
+            },
+            'previous': {
+                **self._totals(sales.filter(created_at__gte=before, created_at__lt=start)),
+                'new_customers': customers.filter(date_joined__gte=before, date_joined__lt=start).count(),
+            },
+            'daily': daily,
+            'top_products': [
+                {**p, 'revenue': float(p['revenue'])} for p in
+                OrderItem.objects.filter(order__in=current).values('product_name')
+                .annotate(units_sold=Sum('quantity'), revenue=Sum(F('quantity') * F('price_at_purchase')))
+                .order_by('-units_sold', 'product_name')[:5]
+            ],
+            'cities': [
+                {'city': c['place'].title(), 'orders': c['orders'], 'sales': float(c['sales'])} for c in
+                current.annotate(place=Lower(Trim('city'))).values('place')
+                .annotate(orders=Count('id'), sales=Sum('total_amount')).order_by('-orders', '-sales')[:5]
+            ],
+            'payments': [
+                {**m, 'sales': float(m['sales'])} for m in
+                current.values(method=F('payment_method'))
+                .annotate(orders=Count('id'), sales=Sum('total_amount')).order_by('-orders', '-sales')
+            ],
+        }
 
     def get(self, request):
         from django.contrib.auth import get_user_model
         from django.utils import timezone
-        import datetime
 
         User = get_user_model()
 
@@ -263,7 +340,7 @@ class AdminOrderStatsView(APIView):
             stats['total_revenue'] = 0
 
         # --- Orders in last 30 days ---
-        thirty_days_ago = timezone.now() - datetime.timedelta(days=30)
+        thirty_days_ago = timezone.now() - timedelta(days=30)
         recent_stats = Order.objects.filter(created_at__gte=thirty_days_ago).aggregate(
             recent_orders=Count('id'),
             recent_revenue=Sum('total_amount'),
@@ -279,13 +356,13 @@ class AdminOrderStatsView(APIView):
         top_products = (
             OrderItem.objects
             .values('product_name')
-            .annotate(units_sold=Sum('quantity'), revenue=Sum('price_at_purchase'))
+            .annotate(units_sold=Sum('quantity'), revenue=Sum(F('quantity') * F('price_at_purchase')))
             .order_by('-units_sold')[:5]
         )
         stats['top_products'] = list(top_products)
 
         # --- Daily orders for last 7 days ---
-        seven_days_ago = timezone.now() - datetime.timedelta(days=7)
+        seven_days_ago = timezone.now() - timedelta(days=7)
         daily = (
             Order.objects
             .filter(created_at__gte=seven_days_ago)
@@ -295,6 +372,23 @@ class AdminOrderStatsView(APIView):
             .order_by('day')
         )
         stats['daily_trend'] = list(daily)
+
+        # --- What needs doing now, and the chosen period ---
+        today = timezone.localdate(timezone=STORE_TZ)
+        midnight = datetime.combine(today, time.min, tzinfo=STORE_TZ)
+        stats['today'] = self._totals(Order.objects.filter(IS_SALE, created_at__gte=midnight))
+        stats['to_ship'] = Order.objects.filter(TO_SHIP).count()
+        unpaid = Order.objects.filter(UNPAID_ONLINE).aggregate(n=Count('id'), value=Sum('total_amount'))
+        stats['unpaid_online'] = {'orders': unpaid['n'], 'value': float(unpaid['value'] or 0)}
+        buyers = Order.objects.filter(IS_SALE).values('user').annotate(n=Count('id')).order_by()
+        stats['buyers'] = buyers.count()
+        stats['repeat_buyers'] = buyers.filter(n__gte=2).count()
+
+        try:
+            days = int(request.query_params.get('days', 7))
+        except ValueError:
+            days = 7
+        stats['period'] = self._period(days if days in self.PERIODS else 7, today, User)
 
         return Response(stats, status=status.HTTP_200_OK)
 
@@ -320,7 +414,8 @@ class AdminCustomerInsightsView(APIView):
             .values('user__id', 'user__email', 'user__first_name', 'user__last_name')
             .annotate(
                 total_orders=Count('id'),
-                total_spent=Sum('total_amount'),
+                total_spent=Coalesce(Sum('total_amount', filter=IS_SALE), Decimal('0')),
+                average_order=Avg('total_amount', filter=IS_SALE),
                 last_order=Max('created_at'),
                 delivered_orders=Count('id', filter=Q(status='Delivered')),
                 cancelled_orders=Count('id', filter=Q(status='Cancelled')),
@@ -355,6 +450,7 @@ class AdminCustomerInsightsView(APIView):
                 'last_name': c['user__last_name'] or '',
                 'total_orders': c['total_orders'],
                 'total_spent': float(c['total_spent'] or 0),
+                'average_order': round(float(c['average_order'] or 0), 2),
                 'last_order': c['last_order'],
                 'delivered_orders': c['delivered_orders'],
                 'cancelled_orders': c['cancelled_orders'],

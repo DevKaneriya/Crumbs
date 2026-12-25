@@ -101,10 +101,30 @@ export interface OrderStats {
   customers_with_orders: number;
   top_products: TopProduct[];
   daily_trend: DailyTrend[];
+  today: SalesTotals;
+  to_ship: number;
+  unpaid_online: { orders: number; value: number };
+  buyers: number;
+  repeat_buyers: number;
+  period: SalesPeriod;
+}
+
+/** Sales leave out cancelled orders and online payments that were never finished. */
+export interface SalesTotals { sales: number; orders: number; average: number; }
+
+export interface SalesPeriod {
+  days: number;
+  current: SalesTotals & { new_customers: number };
+  previous: SalesTotals & { new_customers: number };
+  daily: { day: string; count: number; revenue: number }[];
+  top_products: TopProduct[];
+  cities: { city: string; orders: number; sales: number }[];
+  payments: { method: string; orders: number; sales: number }[];
 }
 
 export interface AdminOrderFilters {
   status?: string;
+  queue?: string;
   payment?: string;
   search?: string;
   date_from?: string;
@@ -137,6 +157,7 @@ export interface CustomerInsight {
   last_name: string;
   total_orders: number;
   total_spent: number;
+  average_order: number;
   last_order: string;
   delivered_orders: number;
   cancelled_orders: number;
@@ -212,6 +233,7 @@ export class OrderService {
   adminGetOrders(filters: AdminOrderFilters = {}): Observable<AdminOrder[]> {
     let params = new HttpParams();
     if (filters.status)    params = params.set('status', filters.status);
+    if (filters.queue)    params = params.set('queue', filters.queue);
     if (filters.payment)   params = params.set('payment', filters.payment);
     if (filters.search)    params = params.set('search', filters.search);
     if (filters.date_from) params = params.set('date_from', filters.date_from);
@@ -227,8 +249,8 @@ export class OrderService {
     return this.http.patch<AdminOrder>(`${this.base}/admin/${id}/update/`, payload, { withCredentials: true });
   }
 
-  adminGetStats(): Observable<OrderStats> {
-    return this.http.get<OrderStats>(`${this.base}/admin/stats/`, { withCredentials: true });
+  adminGetStats(days = 7): Observable<OrderStats> {
+    return this.http.get<OrderStats>(`${this.base}/admin/stats/?days=${days}`, { withCredentials: true });
   }
 
   // ── Admin stock ───────────────────────────────────────────────────────────
