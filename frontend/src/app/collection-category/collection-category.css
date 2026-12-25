@@ -83,7 +83,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
 
@@ -124,7 +124,7 @@
     background: rgba(255, 255, 255, .95);
     border: none;
     border-radius: 50%;
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     opacity: 0;
     transform: scale(.9);
     transition: opacity .3s ease, transform .2s ease;
@@ -178,7 +178,7 @@
     font-weight: 800;
     letter-spacing: .6px;
     transition: all .3s ease;
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
 }
 
 .cart-button:hover:not(:disabled) { background: var(--orange); border-color: var(--orange); color: #1d120f; }

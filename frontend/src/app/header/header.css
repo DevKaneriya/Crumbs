@@ -142,7 +142,7 @@ a {
 
 .nav-icons .ic-btn {
   font-size: 20px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   position: relative;
   color: #3c1f2e;
 }
@@ -163,7 +163,7 @@ a {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   width: 44px;
   height: 44px;
   margin-left: -8px;
@@ -230,7 +230,7 @@ a {
   border: none;
   background: var(--surface-warm);
   font-size: 20px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
 }
 
 .app-cart{

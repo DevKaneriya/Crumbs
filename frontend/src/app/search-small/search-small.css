@@ -61,7 +61,7 @@
     border-radius: 50%;
     background: var(--surface-warm);
     color: var(--ink);
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     transition: background .2s, transform .2s;
 }
 .x:hover { background: var(--orange); transform: rotate(90deg); }
@@ -83,7 +83,7 @@
     border-radius: 999px;
     font-size: 14px;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     transition: all .2s;
 }
 .quick button:hover { background: var(--orange); border-color: var(--orange); color: #1d120f; }
@@ -126,7 +126,7 @@ ul li {
     font-size: 15.5px;
     font-weight: 500;
     color: var(--ink);
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     transition: background .2s;
 }
 ul li:hover { background: var(--surface-warm); }
@@ -141,7 +141,7 @@ ul li:hover { background: var(--surface-warm); }
     padding: 8px;
     margin: 0 -8px;
     border-radius: 14px;
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     transition: background .2s;
 }
 .product-card:hover { background: var(--surface-warm); }

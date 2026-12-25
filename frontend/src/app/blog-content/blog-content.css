@@ -139,7 +139,7 @@
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   transition: border-color .2s, transform .2s var(--ease);
 }
 .copy:hover { border-color: var(--orange); transform: translateY(-1px); }

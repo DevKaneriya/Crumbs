@@ -1,5 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { PinchService } from './pinch.service';
 import { environment } from '../environments/environment';
 
 export interface CartItem {
@@ -18,6 +19,7 @@ export class Cartservice {
   cartCount = computed(() => this.cart().reduce((sum, item) => sum + item.quantity, 0));
   public isCartOpen = signal(false);
   private http = inject(HttpClient);
+  private pinch = inject(PinchService);
 
   constructor() {
     if (this.isBrowser()) {
@@ -66,7 +68,8 @@ export class Cartservice {
       this.http.post(`${environment.apiUrl}/accounts/cart/add/`, { productId, variant, quantity }, { withCredentials: true }).subscribe();
     }
     
-    this.isCartOpen.set(true);
+    // The drawer covers the cart icon, so it opens once the pinch of seeds has landed there.
+    this.pinch.toCart(() => this.isCartOpen.set(true));
   }
 
   removeFromCart(productId: number | string, variant: string) {

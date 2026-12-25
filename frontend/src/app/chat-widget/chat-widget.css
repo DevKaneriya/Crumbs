@@ -19,7 +19,7 @@
   background: var(--chat-accent);
   color: #fff;
   font-size: 24px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
   z-index: 1500;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -107,7 +107,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   font-size: 16px;
 }
 
@@ -165,7 +165,7 @@
 .bubble ::ng-deep ul,
 .bubble ::ng-deep ol { margin: 4px 0 6px; padding-left: 18px; }
 .bubble ::ng-deep li { margin: 2px 0; }
-.bubble ::ng-deep a { color: #8a4b0f; text-decoration: underline; cursor: pointer; }
+.bubble ::ng-deep a { color: #8a4b0f; text-decoration: underline; cursor: var(--cur-point, pointer); }
 
 /* Typing indicator */
 .typing { display: flex; gap: 4px; padding: 12px 14px; }
@@ -244,7 +244,7 @@
   color: #fff;
   font-size: 12px;
   padding: 6px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
 }
 
 .card-btn:hover { background: #4a3027; }
@@ -270,7 +270,7 @@
   border: none;
   color: inherit;
   text-decoration: underline;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   font-size: inherit;
   padding: 0 0 0 4px;
 }
@@ -299,7 +299,7 @@
   background: none;
   border: none;
   color: #b8a59c;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   padding: 2px 4px;
   font-size: 13px;
 }
@@ -317,7 +317,7 @@
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
 }
 
 .quick-replies button:hover { background: #fff4e0; }
@@ -363,11 +363,11 @@
   border: none;
   background: var(--chat-accent);
   color: #fff;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   flex-shrink: 0;
 }
 
-.send-btn:disabled { opacity: 0.45; cursor: default; }
+.send-btn:disabled { opacity: 0.45; cursor: var(--cur, default); }
 
 .chat-disclaimer {
   font-size: 11px;

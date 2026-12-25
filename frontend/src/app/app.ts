@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal, HostListener } from '@angular/core';
+import { Component, signal, HostListener, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { PinchService } from '../services/pinch.service';
 import { ChatWidget } from './chat-widget/chat-widget';
 
 
@@ -13,6 +14,10 @@ import { ChatWidget } from './chat-widget/chat-widget';
 })
 export class App {
   protected readonly title = signal('angular-project');
+
+  constructor() {
+    inject(PinchService).start();
+  }
 
   isVisible = false;
   scrollProgress = 0;

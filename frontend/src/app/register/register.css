@@ -242,7 +242,7 @@ input::placeholder { color: #a39791; font-size: 15px; }
     font-family: var(--head-font);
     font-size: 16px;
     font-weight: 800;
-    cursor: pointer;
+    cursor: var(--cur-point, pointer);
     box-shadow: 0 10px 22px rgba(244, 160, 25, .32);
     transition: transform .25s ease, background .25s ease, color .25s ease;
 }

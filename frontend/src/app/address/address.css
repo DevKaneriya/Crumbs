@@ -174,7 +174,7 @@
   padding: 12px;
   font-weight: 600;
   font-size: 15px;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,7 +240,7 @@
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   box-shadow: 0 4px 12px rgba(237, 102, 27, 0.15);
   transition: all 0.2s ease;
 }
@@ -345,7 +345,7 @@
   border: none;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -419,7 +419,7 @@
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   transition: all 0.2s ease;
   margin-top: 10px;
 }
@@ -472,7 +472,7 @@
   border: none;
   font-size: 18px;
   color: #bdc3c7;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   transition: color 0.2s ease;
 }
 
@@ -532,13 +532,13 @@
   width: 18px;
   height: 18px;
   accent-color: #e67e22;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
 }
 
 .form-checkbox-group label {
   font-size: 14px;
   color: #566573;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   user-select: none;
 }
 
@@ -557,7 +557,7 @@
   padding: 12px 24px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   box-shadow: 0 4px 12px rgba(237, 102, 27, 0.15);
   transition: all 0.2s ease;
 }
@@ -575,7 +575,7 @@
   padding: 12px 24px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   transition: all 0.2s ease;
 }
 

@@ -76,7 +76,7 @@
   font-family: var(--head-font);
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cur-point, pointer);
   transition: all .25s var(--ease);
 }
 
