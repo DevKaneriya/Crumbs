@@ -21,6 +21,7 @@ from .serializers import (
     PasswordResetRequestSerializer,
     RegisterSerializer,
 )
+from .dispatch import dispatch
 from .tasks import (
     send_password_reset_email_task,
     send_registration_success_email_task,
@@ -92,10 +93,7 @@ class RegisterView(APIView):
         user = serializer.save()
 
         # Send welcome email — fire and forget, never block registration on email failures
-        try:
-            send_registration_success_email_task.delay(user.email, user.first_name or user.username)
-        except Exception:
-            pass
+        dispatch(send_registration_success_email_task, user.email, user.first_name or user.username)
 
         refresh = RefreshToken.for_user(user)
         response = Response(
@@ -120,13 +118,11 @@ class LoginView(APIView):
 
         user_payload = data['user']
         # Send login notification email — fire and forget, never block login on email failures
-        try:
-            send_login_success_email_task.delay(
-                user_payload['email'], user_payload['name'],
-                request.META.get('HTTP_USER_AGENT', '')[:300],
-            )
-        except Exception:
-            pass
+        dispatch(
+            send_login_success_email_task,
+            user_payload['email'], user_payload['name'],
+            request.META.get('HTTP_USER_AGENT', '')[:300],
+        )
 
         response = Response(
             {
@@ -238,10 +234,7 @@ class PasswordResetRequestView(APIView):
             if settings.DEBUG:
                 print(f"\nPASSWORD RESET LINK FOR {user.email}:\n{reset_url}\n")
 
-            try:
-                send_password_reset_email_task.delay(user.email, user.first_name or user.username, reset_url)
-            except Exception:
-                pass
+            dispatch(send_password_reset_email_task, user.email, user.first_name or user.username, reset_url)
 
         return Response(
             {

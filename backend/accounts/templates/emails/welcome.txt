@@ -1,4 +1,4 @@
-Welcome to Crumbs, {{ name }}!
+{% autoescape off %}Welcome to Crumbs, {{ name }}!
 
 Thanks for creating an account. We're so glad you're here.
 
@@ -12,4 +12,4 @@ Start shopping: {{ shop_url }}
 Warm regards,
 The Crumbs Team
 {% if store_email %}
-Questions? Just reply to this email.{% endif %}
+Questions? Just reply to this email.{% endif %}{% endautoescape %}

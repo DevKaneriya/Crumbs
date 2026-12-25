@@ -1,4 +1,4 @@
-New sign-in to your Crumbs account
+{% autoescape off %}New sign-in to your Crumbs account
 
 Hi {{ name }}, your Crumbs account was just signed in to.
 
@@ -10,4 +10,4 @@ If you don't recognise this sign-in, reset your password straight away:
 {{ reset_url }}
 
 Warm regards,
-The Crumbs Team
+The Crumbs Team{% endautoescape %}

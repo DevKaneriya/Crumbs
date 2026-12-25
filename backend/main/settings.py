@@ -227,8 +227,16 @@ if not DEBUG:
 
 USE_REAL_EMAIL = os.environ.get('USE_REAL_EMAIL', 'False').lower() == 'true'
 EMAIL_FROM_NAME = os.environ.get('EMAIL_FROM_NAME', 'Crumbs')
+# HTTPS email API key. Required on Render's free plan, which blocks SMTP ports.
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
+EMAIL_TIMEOUT = 15  # seconds; without it an unreachable mail server hangs the sender
 
-if USE_REAL_EMAIL:
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'accounts.email_backends.BrevoEmailBackend'
+    # Must be a sender address verified in the Brevo account.
+    _from = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or os.environ.get('EMAIL_HOST_USER', '')
+    DEFAULT_FROM_EMAIL = formataddr((EMAIL_FROM_NAME, parseaddr(_from)[1])) if _from else ''
+elif USE_REAL_EMAIL:
     # Production email settings (Gmail SMTP)
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = 'smtp.gmail.com'

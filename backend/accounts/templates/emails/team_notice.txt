@@ -1,0 +1,7 @@
+{% autoescape off %}{{ heading }}
+
+{{ body }}
+{% if admin_url %}
+Open the admin: {{ admin_url }}
+{% endif %}
+Sent automatically by the Crumbs assistant.{% endautoescape %}

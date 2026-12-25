@@ -43,6 +43,9 @@ services:
           name: crumbs-redis
           type: redis
           property: connectionString
+      # Free Render services cannot use SMTP; email goes through Brevo's HTTPS API.
+      - key: BREVO_API_KEY
+        sync: false
       - key: USE_REAL_EMAIL
         value: False
       - key: RUN_CELERY_SYNC
